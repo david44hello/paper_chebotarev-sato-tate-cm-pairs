@@ -1,0 +1,9 @@
+Copyright (C) Dave Goel 2026–now. All rights reserved.
+
+The manuscript PDF, LaTeX source, figures, and repository documentation in this
+repository are provided for reading, review, and verification; all other rights
+are reserved.
+
+The shared Lean 4 formalization companion referenced by this paper is hosted in
+the companion repository `david44hello/paper_permanent-potential-automorphy`
+under the Apache License, Version 2.0.

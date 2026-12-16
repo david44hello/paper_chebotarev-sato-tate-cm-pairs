@@ -1,0 +1,678 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,array,booktabs,graphicx,xurl}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\hypersetup{
+  pdftitle={Joint Sato-Tate Law Proved for Elliptic Curve Pairs in Every CM Frobenius Class},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{maintheorem}{Theorem}
+\renewcommand{\themaintheorem}{\Alph{maintheorem}}
+\newtheorem{maincorollary}[maintheorem]{Corollary}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{openquestion}[theorem]{Open Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+\raggedbottom
+
+\DeclareMathOperator{\Sym}{Sym}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\SL}{SL}
+\DeclareMathOperator{\PGL}{PGL}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Ind}{Ind}
+\DeclareMathOperator{\Li}{Li}
+\DeclareMathOperator{\rec}{rec}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\re}{Re}
+
+\title[Joint Sato--Tate in Every CM Frobenius Class]{Joint Sato--Tate Law Proved for Elliptic Curve Pairs in Every CM Frobenius Class}
+\author{Dave Goel}
+\subjclass[2020]{Primary 11F80; Secondary 11F66, 11F41, 11G05, 11R45, 11R39}
+\keywords{Sato--Tate conjecture, Chebotarev density, Rankin--Selberg $L$-functions, Brauer induction, nonnormal number fields, CM fields, automorphy}
+
+\makeatletter
+\g@addto@macro\@setauthors{%
+  \begin{center}
+  \vspace{0.4\baselineskip}
+  \footnotesize First version: December 16, 2026. This version: December 16, 2026.
+  \end{center}%
+}
+\makeatother
+
+\begin{document}
+
+\begin{abstract}
+Building on permanent potential automorphy along a universal odd-degree totally real tower, we construct nonnormal mixed-signature and totally imaginary non-CM automorphy fields, prove completed Rankin--Selberg functional equations over both automorphy and original fields, and establish the joint Sato--Tate law for pairs in every Frobenius class of CM Galois extensions and their abelian extensions. At every tower stage, for any nontrivial finite solvable group $\Delta$ and $h\ge 1$, we build a nonnormal field with minimal cyclic-tower cover of group $\Delta$, absolute Fitting height $h$ above its totally real part, a subnormal character-span obstruction, full adelic preservation, and strong symmetric-power automorphy across the intermediate interval. We obtain completed Rankin--Selberg $L$-functions against any native cuspidal representation (entire away from contragredient twists), descend completed equations without powers via central-character Brauer induction, deduce the pairwise joint semicircle law in every such Frobenius class, and show pairwise moments cannot force triples. Key algebraic, group-theoretic, and analytic-Tauberian steps of the proofs are verified in Lean~4.\footnotemark
+\end{abstract}
+
+\maketitle
+\footnotetext[1]{We formalize in Lean~4 (\texttt{v4.35.0}) with Mathlib the algebraic, group-theoretic, and combinatorial cores of Theorems~\ref{thm:E}--\ref{thm:G} and Corollary~\ref{cor:H} (part of 18 pure-Mathlib core statements shared with~\cite{Go1}, checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32), together with a separate \texttt{TauCeti}-based companion (19 unconditional core theorems covering central-character integral Brauer induction, fiber-product scalar-kernel descent, and complex shift-and-subtract Wiener--Ikehara prime cancellation, checked in Lean~4 without \texttt{lake comparator}). Automorphy, Grunwald--Wang class field theory, Rankin--Selberg analytic continuation, and global epsilon-factor identities are not formalized in Lean (Remark~\ref{rem:lean}). Shared Lean source: \url{https://github.com/david44hello/paper_permanent-potential-automorphy}}
+\setcounter{footnote}{1}
+
+\section{Introduction}\label{sec:intro}
+
+Three barriers stand directly beyond potential automorphy over totally real and CM fields. First, Shimura varieties and current automorphy lifting theorems live over totally real or CM bases. Arthur--Clozel base change~\cite{AC} leaves that world only along a cyclic tower over a field where automorphy is already known, while classical potential automorphy supplies such fields one object at a time. No nonnormal mixed-signature or totally imaginary non-CM automorphy field with a prescribed obstruction to being a cyclic tower over its base was known. Second, over CM fields, Allen, Calegari, Caraiani, Gee, Helm, Le~Hung, Newton, Scholze, Taylor, and Thorne~\cite[Corollaries~7.1.13 and~7.1.16]{ACC} obtain meromorphic continuation and functional equations only for partial $L$-functions $L^S$: for pairs, and in~\cite[Corollary~7.1.13(3)]{ACC} for a single symmetric power with unspecified bad-place Euler factors and unspecified constants rather than prescribed Weil--Deligne conductors and epsilon factors, and without pairing against an arbitrary native cuspidal automorphic representation $\Theta$ of arbitrary rank. Third,~\cite[Corollary~7.1.16]{ACC} and Serre's Tauberian argument already give the unconditioned joint Sato--Tate law for independent pairs of elliptic curves over CM fields. Yet conditioning on Frobenius conjugacy classes of CM Galois extensions and their abelian extensions, which is the Chebotarev--Sato--Tate problem of Murty--Murty~\cite{MM} and Wong~\cite{Wo}, was known for pairs only over totally real fields for Hilbert modular forms~\cite{Wo}.
+
+In this paper, we address all three barriers. We continue the numbering of the companion paper~\cite{Go1}, where we prove Theorems~A--D on permanent potential automorphy and build a single universal odd-degree totally real tower $\Omega/\mathbb{Q}$, and here we establish Theorems~\ref{thm:E}, \ref{thm:F}, \ref{thm:G}, and Corollary~\ref{cor:H}. In Figure~\ref{fig:coverage} we display what was known before against what we prove here, and in Table~\ref{tab:comparison} we compare our four results with the prior literature.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_coverage_grid.pdf}
+\caption{Automorphy on nonnormal fields, completed Rankin--Selberg equations, and joint Sato--Tate equidistribution across four base-field and twisting regimes. Top panel~(a): previously known results from \cite{AC,FLHS,Ha,BLGHT,NT,JPS,JS,Sh81,ACC,Joh,FG,MM,Wo}; notice that unconditioned joint Sato--Tate for pairs over CM fields is already known from \cite[Corollary~7.1.16]{ACC} with Serre's argument. Bottom panel~(b): what this paper proves (Theorems~\ref{thm:E}--\ref{thm:G} and Corollary~\ref{cor:H}), shown alongside the companion paper~\cite{Go1}.}
+\label{fig:coverage}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{2.9cm}@{}}
+\toprule
+Problem & Previously known & This paper & Scope / boundary \\
+\midrule
+Automorphy on nonnormal fields &
+Cyclic towers \cite{AC}; Galois real/CM potential fields \cite{BLGGT,ACC} and overfields \cite{Go1} &
+Nonnormal mixed-signature and non-CM $Y\in[FE,FMR]$ (Thm.~\ref{thm:E}) &
+Arbitrary solvable $\Delta$, height $h$, adelic preservation \\
+Rankin--Selberg on automorphy fields &
+Known on real $F$ via \cite{NT}+\cite{JPS,JS,Sh81}; partial $L^S$ for CM pairs \cite[7.1.16]{ACC} &
+Completed, entire against any native $\Theta$ of any rank (Thm.~\ref{thm:F}) &
+Automorphy overfields + cyclic towers; blocks $(m,1,2)$, $(1,2,1,2)$ \\
+Functional equations on original field $F$ &
+Hilbert on $F$ \cite{NT}; incomplete $L^S$ for exc.\ curves \cite{Ha,BLGHT} and CM \cite[7.1.13, 7.1.16]{ACC} &
+Completed equations, exact conductors and $\varepsilon$-factors (Thm.~\ref{thm:G}) &
+Central-character Brauer; no power on $\Lambda_Y$; any $\tau$ of $\Gal(P/Y)$ \\
+Joint Sato--Tate for independent pairs &
+Real bases \cite{Ha,Joh,FG,MM,Wo}; unconditioned CM pairs \cite[7.1.16]{ACC}+Serre, real-mult.\ surfaces \cite{FG} &
+Every Frobenius class in $\Gamma=\Gal(\mathcal{A}/Y)$ over CM \& nonnormal $Y$ (Cor.~\ref{cor:H}) &
+Pairs, real-mult.\ surfaces, weight-two systems; triples not forced \\
+\bottomrule
+\end{tabular}
+\caption{Summary of prior results and Theorems~\ref{thm:E}--\ref{thm:G} and Corollary~\ref{cor:H}.}
+\label{tab:comparison}
+\end{table}
+
+\subsection{Nonnormal automorphy fields with prescribed obstructions to cyclic towers}\label{subsec:intro-E}
+
+All number fields lie in a fixed algebraic closure $\overline{\mathbb{Q}}$ of $\mathbb{Q}$. We call a finite extension $L/K$ a \emph{cyclic tower} if it admits a filtration by cyclic extensions (allowing $L=K$). In a finite Galois group, we call a subgroup \emph{subnormal} if we can join it to the ambient group by a chain of normal inclusions; inside a solvable Galois group, subnormal subgroups correspond to cyclic towers over the base. The \emph{Fitting height} of a finite solvable group is the least length of a normal series with nilpotent quotients. We say that a number field has \emph{mixed signature} if it admits both real and nonreal embeddings.
+
+As in~\cite[\S 1.1 and \S 2.1]{Go1}, a \emph{strong realization} of a symmetric power $\Sym^m$ ($m\ge 1$) of a non-CM elliptic curve, a non-CM regular algebraic cuspidal Hilbert modular form, or a strongly irreducible weight-two compatible system over a CM field means a cuspidal automorphic representation of $\GL_{m+1}$ whose local Langlands parameters match the prescribed tempered local parameters at every finite and archimedean place, including the monodromy operator up to isomorphism of Frobenius-semisimple Weil--Deligne parameters. Recall from~\cite[\S\S 7.1--7.2]{Go1} how we build the universal odd-degree totally real tower $\Omega = \bigcup_{j\ge 1} B_1\cdots B_j$: at each stage we take a totally real $S_{N_j}$-extension $K_j/\mathbb{Q}$ with Sylow $2$-subgroup $H_j\subset S_{N_j}$ and odd-degree fixed field $B_j = K_j^{H_j}$. We write $T_d(P)$ for the compositum generated over a fixed finite Galois extension $P/\mathbb{Q}$ by arbitrary finite iterations of solvable Galois extensions and finite Galois extensions whose Galois group embeds in $\GL_d(k)$ for some finite field $k$. For number fields $L_1\subseteq L_2$, we write $[L_1,L_2]$ for the lattice of intermediate fields $Y$ with $L_1\subseteq Y\subseteq L_2$.
+
+\setcounter{maintheorem}{4}
+\begin{maintheorem}\label{thm:E}
+At each stage $j\ge 1$ of the universal tower construction of~\cite[\S 7.2 and Remark~7.2]{Go1}, let $B=B_j=K_j^{H_j}$ be the odd-degree totally real field over $\mathbb{Q}$. Prescribe also any nontrivial finite solvable group $\Delta$ and any integer $h\ge 1$. We can make the following choices simultaneously across all stages:
+\begin{enumerate}
+\item There exist a mixed-signature cyclic tower $Z/B$ and a totally real solvable Galois extension $A/B$ such that, setting $M=ZA$, there is an intermediate field $Z\subset E\subset M$ with $\Gal(M/E)\simeq\Delta$. The field $M$ is the smallest cyclic tower over $B$ containing $E$. The permutation representation on the embeddings of $E/B$ lies outside the complex span of representations induced from one-dimensional characters of subnormal subgroups in any finite Galois enlargement (and even of one-dimensional characters of the corresponding Weil subgroups). The absolute normal closure of $E$ over $\mathbb{Q}$ has Fitting height exactly $h$ above its maximal totally real subfield.
+\item For each of the finitely many ground fields $F$ listed at stage $j$, the same group, minimality, character-span obstruction, and Fitting-height assertions hold for $FE/FB$ and $FM$. When $F$ is totally real, every intermediate field between $FE$ and $FM$ has mixed signature above every real place of $FB$. When $F$ is a CM field, every intermediate field between $FE$ and $FM$ is totally imaginary and not CM.
+\item Writing $A_j, C_j, E_j$ at stage $j$, let $A_j C_j$ be the normal closure of $E_j$ over $B_j$ constructed in Section~\ref{subsec:field-min}. The compositum of the fields $A_j C_j$ over all $j\ge 1$ is linearly disjoint over $\mathbb{Q}$ from $T_d(P)$. In particular, adjoining this compositum preserves the full joint adelic Galois images of all abelian varieties of dimension at most $d/2$ over $P$ and over every subfield of $T_d(P)$.
+\item For all two-dimensional compatible systems from~\cite[Theorems~A and~C]{Go1} listed at stage $j$, in their respective symmetric-power ranges, every requested $\Sym^m$ ($m\ge 1$) has a strong realization over every intermediate field $Y\in[FE,FM]$ and over every further cyclic tower above $Y$. Moreover, we may replace $FM$ by $FMR$ for any totally real or CM Galois extension $R/FB$ chosen afterwards in the setting of~\cite[Theorem~A]{Go1}, and any CM Galois extension $R/FB$ keeping at least two primes of the chosen set $\mathcal{P}$ of~\cite[Theorem~C]{Go1} unramified over $\mathbb{Q}$. This includes diagonal intermediate fields $Y\in[FE,FMR]$ that are not composita of subfields from the separate factors.
+\end{enumerate}
+\end{maintheorem}
+
+Three cautions belong right alongside Theorem~\ref{thm:E}. First, in~(2), a field that contains a CM field has no real embedding, and our non-subnormal obstruction comes from the totally real factor $A/B$. We do not claim that this obstruction survives once we replace $FB$ by the full real subfield of $FE$. Second, in~(3), linear disjointness from $T_d(P)$ holds over the original base before we adjoin $B_j$, but it does not cover the ground fields $F$ or the absolute normal closures over $\mathbb{Q}$, since any nontrivial solvable normal extension of $B_j$ meets $B_j^{\mathrm{sol}}$. Third, every intermediate field $Y$ in~(4) is still a cyclic tower over the totally real or CM field $X = L_*\cap Y$ that we isolate in Section~\ref{subsec:interval}. Our obstruction in~(1) is relative to $B$, and we obtain automorphy over $Y$ from permanence over $X$ together with cyclic base change.
+
+\subsection{Completed Rankin--Selberg equations on automorphy and original fields}\label{subsec:intro-FG}
+
+Throughout, we fix a common totally real or CM number field $F$, and we take a finite list of normalized two-dimensional objects $U_i$ that we obtain by local restriction from possibly different subfields as in~\cite[Theorems~A and~C]{Go1}. Each $U_i$ is a non-CM elliptic curve, a non-CM regular algebraic cuspidal Hilbert modular form with its original unitary local parameters at all places, or a strongly irreducible weight-two compatible system over a CM field with its canonical tempered local completion~\cite[\S 6.3 and Appendix~D.2]{Go1}. Here we write $\delta_i$ for the finite-order unitary determinant of $U_i$, and we set $P_{i,0}=\mathbf{1}$ and $P_{i,m}=\Sym^m U_i$ for $m\ge 1$. We call the $U_i$ \emph{projectively independent} if no two become projectively isomorphic on an open subgroup of $G_F$ at a common large-image coefficient place, under a fixed isomorphism $\overline{\mathbb{Q}}_\ell\simeq\mathbb{C}$ compatible with our chosen complex embeddings of the coefficient fields. For elliptic curves, geometric non-isogeny is enough. For an abelian variety $A$ of dimension $g$ over a CM field with totally real multiplication $M=\End^0_F A = \End^0_{\overline{F}} A$ ($[M:\mathbb{Q}]=g$), all $g$ factors are projectively independent since the geometric commutant is $M$~\cite[Appendix~D.2]{Go1}.
+
+Throughout Sections~\ref{sec:rs} and~\ref{sec:descent}, we work in unitary normalization. For a tempered local prescription $\Phi$, the completed $L$-function $\Lambda_Y(s,\Phi)$ includes every finite and archimedean local factor, and it obeys the completed functional equation
+\begin{equation}\label{eq:fe}
+  \Lambda_Y(s,\Phi) = \left(\prod_w \varepsilon(s, \Phi_w, \psi_w)\right)\Lambda_Y(1-s, \Phi^\vee),
+\end{equation}
+where we pull $\psi$ back by trace from the standard additive character of $\mathbb{A}_{\mathbb{Q}}/\mathbb{Q}$ with self-dual Haar measures. By meromorphic order we mean Nevanlinna order, and we call a meromorphic function a \emph{unit} on a closed half-plane if it is holomorphic and nonvanishing there (and thus across its boundary).
+
+\begin{maintheorem}\label{thm:F}
+Let $Y/F$ be any finite extension over which the relevant symmetric powers $P_{i,m}=\Sym^m U_i$ ($m\ge 1$) admit strong realizations. For example, $Y$ may be any automorphy field (permanence overfield) supplied by~\cite[Theorem~A or~C]{Go1} or Theorem~\ref{thm:E} for the relevant degrees, or any cyclic tower above such a field. Then each permitted $P_{i,m}$ is realized by a genuine tempered cuspidal automorphic representation of $\GL_{m+1}(\mathbb{A}_Y)$ with its exact local parameters at every place. Hence:
+\begin{enumerate}
+\item For any unitary cuspidal automorphic representation $\Theta$ native to $Y$ of arbitrary rank and any native unitary Hecke character $\xi$ on $Y$, the completed Rankin--Selberg $L$-function $\Lambda_Y(s, P_{i,m}\otimes \Theta\otimes \xi)$ satisfies~\eqref{eq:fe} and vertical-strip bounds. It is entire of finite order and is a unit on both closed exteriors $\re s\ge 1$ and $\re s\le 0$, except when $\Theta\otimes\xi$ is an imaginary norm twist of $P_{i,m}^\vee$ in rank $m+1$, in which case it has two corresponding simple poles. For a twist $\Ind_{Y'}^Y \chi$ induced from a unitary Hecke character $\chi$ along a cyclic tower $Y'/Y$, the same analytic properties hold: it is entire and a unit on both closed exteriors whenever no cuspidal isobaric summand of $\mathrm{BC}_{Y'/Y}(\Theta)\otimes\chi$ is an imaginary norm twist of $\mathrm{BC}_{Y'/Y}(P_{i,m})^\vee$, and otherwise each matching summand (counted with multiplicity) contributes a pair of poles at $s = 1 - it_0$ and $s = -it_0$.
+\item Let $(m_i)$ be any tuple of nonnegative integers with nonempty support whose nonzero entries admit a partition into at most two blocks, each block being either a singleton $(m)$ ($m\ge 1$) or a pair $(1,1)$ or $(1,2)$ (in either order). Suppose that the simultaneous automorphy range on $Y$ also includes all powers up to $2m_i$ for indices in a two-coordinate block. Then for any native unitary Hecke character $\xi$ on $Y$, the completed product $\Lambda_Y(s, \bigotimes_i P_{i,m_i}\otimes \xi)$ is entire of finite order, satisfies~\eqref{eq:fe} and strip bounds, and is a unit on $\re s\ge 1$ and $\re s\le 0$. This includes all vectors of types $(m,1,2)$ and $(1,2,1,2)$.
+\end{enumerate}
+\end{maintheorem}
+
+Over a totally real base $F$ itself, symmetric powers of Hilbert modular forms are already automorphic by Newton--Thorne~\cite{NT}. Pairing them with a native $\Theta$ is therefore classical Rankin--Selberg theory~\cite{JPS,JS,Sh81}. What our Theorem~\ref{thm:F} supplies is arbitrary-rank native cuspidal tests $\Theta$ and multi-coordinate blocks on the CM permanence overfields of~\cite[Theorem~C]{Go1} and on the nonnormal mixed-signature and non-CM fields we construct in Theorem~\ref{thm:E}, where symmetric-power automorphy was unknown. We never base-change an arbitrary native $\Theta$ up a nonsolvable extension.
+
+To descend back to $F$ (and to towers over arbitrary totally real or CM Galois extensions) without taking a power of the $L$-function, we prove a central-character form of integral Brauer induction.
+
+\begin{maintheorem}\label{thm:G}
+Let $T/F$ be a finite cyclic tower (allowing $T=F$), let $R/F$ be any finite Galois totally real or CM extension (with no condition on group, intersection, ramification, or degree), let $X$ be any intermediate field of $TR/T$, and let $Y/X$ be another finite cyclic tower. Let $P/Y$ be any finite Galois extension containing $YR$ such that $P/YR$ is abelian. Then for any finite-dimensional complex representation $\tau$ of $\Gal(P/Y)$, any native unitary Hecke character $\xi$ on $Y$, and any tuple $(m_i)$ permitted in Theorem~\ref{thm:F}(2), the single completed $L$-function
+\begin{equation}\label{eq:descended-L}
+  \Lambda_Y\!\left(s, \bigotimes_i P_{i,m_i}\otimes \tau \otimes \xi\right)
+\end{equation}
+admits a meromorphic continuation of finite order to all of $\mathbb{C}$, satisfies the exact completed functional equation~\eqref{eq:fe} with its prescribed conductor and epsilon factors, and is a unit on both closed exteriors $\re s\ge 1$ and $\re s\le 0$.
+\end{maintheorem}
+
+Theorem~\ref{thm:G} applies right on the original base field ($T=X=Y=F$) before any potential base change. It also applies on every nonnormal field $Y=FZX$ that we build in Theorem~\ref{thm:E} (Section~\ref{subsec:interval}), since $Y/X$ is a cyclic tower over a totally real or CM field $X$; this holds independently of automorphy thresholds. Since Brauer induction yields a signed integral combination, we do not claim holomorphy for~\eqref{eq:descended-L} at interior zeros of denominator factors. Nor do we insert an arbitrary native $\Theta$ from Theorem~\ref{thm:F}(1) into~\eqref{eq:descended-L} without transferring $\Theta$ to the elementary inducing fields.
+
+\subsection{Profinite Chebotarev--Sato--Tate and the pairwise-moment limitation}\label{subsec:intro-H}
+
+Here we let $\mathcal{C}$ be the compositum of all CM number fields in $\overline{\mathbb{Q}}$; every totally real field lies in a CM field, so $\mathcal{C}$ contains all totally real fields as well. We let $\mathcal{A}$ be the maximal abelian extension of $Y\mathcal{C}$ inside $\overline{\mathbb{Q}}$. Then $\mathcal{A}/Y$ is Galois, and we write $\Gamma = \Gal(\mathcal{A}/Y)$ and $\Gamma^{\natural}$ for its compact space of conjugacy classes. In Section~\ref{subsec:corH}, we check that for every finite Galois subextension $P_0/Y$ inside $\mathcal{A}$, our group $\Gal(P_0/Y)$ is a quotient of $\Gal(P/Y)$ for a larger finite Galois extension $P=P_0 YR'$ to which we apply Theorem~\ref{thm:G}.
+
+\begin{maincorollary}\label{cor:H}
+Let $Y$ be as in Theorem~\ref{thm:G}; thus $Y$ may be any original totally real or CM field $F$, or any nonnormal field of Theorem~\ref{thm:E}. At each good finite place $w$ of $Y$ with residue-field cardinality $q_w$, we choose a geometric Frobenius lift in $\Gamma=\Gal(\mathcal{A}/Y)$ and take its conjugacy class in $\Gamma^{\natural}$. For any fixed finite quotient $P_0/Y$, all lifts have the same conjugacy class image in $\Gal(P_0/Y)$ at every prime unramified in $P_0/Y$. For any two projectively independent non-CM elliptic curves $U_1,U_2$ over $F$, write $a_{i,w}$ for the Frobenius trace at $w$ and $x_i(w) = a_{i,w}/\sqrt{q_w} \in [-2,2]$. Then as $q_w\to\infty$, the triple
+\[
+  \big(x_1(w),\, x_2(w),\, \mathrm{Frob}_w \bmod \text{conjugacy}\big) \;\in\; [-2,2]^2 \times \Gamma^{\natural}
+\]
+is equidistributed with respect to the product of two independent Sato--Tate semicircle measures $\frac{1}{2\pi}\sqrt{4-x^2}\,dx$ and the pushforward of normalized Haar measure on $\Gamma$, integrated against every continuous function on $[-2,2]^2\times\Gamma^{\natural}$. Hence inside every finite Frobenius conjugacy class of every finite quotient of $\Gamma$ (however nonsolvable), the normalized traces $(x_1(w),x_2(w))$ obey the independent product semicircle law.
+
+We also have the following refinements:
+\begin{enumerate}
+\item We may simultaneously adjoin any finite list of native unitary Hecke characters $\xi_1,\dots,\xi_r$ on $Y$, provided that for every nonzero exponent tuple $(a_1,\dots,a_r)\in\mathbb{Z}^r\setminus\{0\}$, the monomial $\prod_{k=1}^r \xi_k^{a_k}$ is not a finite-order character times an imaginary power of the norm. Then the joint law also includes the independent Haar circle measure on $(S^1)^r$ for $(\xi_1(w),\dots,\xi_r(w))$.
+\item For general two-dimensional objects $U_1,U_2$ (Hilbert cusp forms, real-multiplication abelian varieties, or abstract weight-two systems over CM fields), conditioning on the finite-order determinant values $\delta_1(w),\delta_2(w)$ and dividing each normalized trace by a chosen square root of its determinant value gives the same joint product semicircle law, with cell densities computed inside the actual joint finite image. For an abelian surface $A/F$ over a CM field with totally real quadratic multiplication satisfying $\End^0_F(A) = \End^0_{\overline{F}}(A) = M$ ($[M:\mathbb{Q}]=2$), the two eigenfactors obey the independent product semicircle law in every finite quotient of $\Gamma$, which yields the convolution law for the normalized trace of $A$.
+\item For longer lists, every moment indexed by a tuple permitted in Theorem~\ref{thm:F}(2) vanishes asymptotically. Yet pairwise laws and all $(m,1,2)$ moments do not imply the unrestricted triple Sato--Tate law: relative to the product of three semicircle measures on $[-2,2]^3$, the strictly positive probability density
+\begin{equation}\label{eq:triple-barrier}
+  \rho_\eta(x_1,x_2,x_3) = 1 + \eta\, C_4(x_1)C_4(x_2)C_4(x_3), \qquad 0 < |\eta| < \frac{1}{125},
+\end{equation}
+where $C_4(x)=U_4(x/2)=x^4-3x^2+1$ is the fourth monic Chebyshev polynomial of the second kind, preserves every moment permitted by Theorem~\ref{thm:F}(2) while shifting the $(4,4,4)$-moment to $\eta\ne 0$.
+\end{enumerate}
+\end{maincorollary}
+
+The density~\eqref{eq:triple-barrier} shows a limitation of the pairwise Rankin--Selberg method, not an arithmetic counterexample to triple Sato--Tate. As we plot in Figure~\ref{fig:nonnormal-triple}(b), we have $\max_{[-2,2]} C_4(x) = C_4(\pm 2) = 5$ and $\min_{[-2,2]} C_4(x) = -5/4$. Positivity therefore holds across $(-1/125, 4/125)$ and reaches zero on the left at $\eta = -1/125$.
+
+\subsection{Relation to earlier work}\label{subsec:intro-lit}
+
+Here we record the exact boundaries of prior work on joint and Chebotarev-conditioned Sato--Tate laws. Over totally real fields, Harris~\cite[Theorem~5.4]{Ha} proved joint Sato--Tate for pairs of elliptic curves conditionally on potential automorphy results that~\cite{BLGHT,BLGGT} later established. Murty and Murty~\cite{MM} introduced the Chebotarev-conditioned Sato--Tate problem. Wong~\cite[Theorem~1.1]{Wo} then proved it for pairs of non-twist-equivalent non-CM Hilbert cusp forms over totally real fields, including nonsolvable totally real Galois extensions. For abelian surfaces with real multiplication, unconditioned laws appear in Johansson~\cite[Proposition~22]{Joh} over totally real fields and in Fit\'e--Guitart~\cite[Theorem~1.2]{FG} over both totally real and CM bases; see also N.~Taylor~\cite[Theorem~3.4]{NTa} for a quadratic endomorphism field. Boxer, Calegari, Gee, Newton, and Thorne~\cite[Theorem~B]{BCGNT} settled single Bianchi cusp forms of parallel weight $k\ge 2$.
+
+Over CM fields,~\cite[Corollary~7.1.14]{ACC} treats a single elliptic curve. In~\cite[Corollary~7.1.16]{ACC}, the authors prove meromorphic continuation, functional equations, and nonvanishing on $\re s\ge 1$ for partial Rankin--Selberg $L$-functions $L^S$ of pairs of weight-two systems over CM fields. With Serre's Tauberian theorem, that already gives the unconditioned pairwise Sato--Tate law over CM fields. What we prove in this paper has four parts. First, in Theorem~\ref{thm:E} we construct automorphy over nonnormal mixed-signature and totally imaginary non-CM fields with any prescribed solvable obstruction and joint adelic preservation. Second, in Theorem~\ref{thm:F} we obtain entire completed Rankin--Selberg $L$-functions against arbitrary-rank native cuspidal representations on our permanence overfields. Third, in Theorem~\ref{thm:G} we descend completed functional equations with exact conductors and epsilon factors to the original fields via central-character integral Brauer induction, with no power on the $L$-function. Fourth, in Corollary~\ref{cor:H} we deduce profinite Chebotarev--Sato--Tate across every finite quotient of $\Gamma=\Gal(\mathcal{A}/Y)$ for pairs over CM and nonnormal bases, including abstract weight-two systems, real-multiplication surfaces, and compatibility with our universal tower.
+
+\section{Nonnormal fields with prescribed solvable obstructions}\label{sec:nonnormal}
+
+Our goal in this section is to prove Theorem~\ref{thm:E}. First we build two explicit finite solvable groups $G$ and $Q$ that carry our prescribed obstruction $\Delta$ and Fitting height $h$, and then we realize them independently over each stage field $B_j$ by Grunwald--Wang so that all conjugate blocks over the symmetric closure $K_j$ stay independent. Next we verify our character-span obstruction and joint disjointness from $T_d(P)$. Finally, we prove strong symmetric-power automorphy across the full interval $[FE,FMR]$.
+
+\subsection{The two finite solvable groups}\label{subsec:two-groups}
+
+Given a nontrivial finite solvable group $\Delta$, we first embed it into a finite solvable group $\mathsf{W}$ that we build as an iterated split extension with elementary abelian kernels. We argue by induction on $|\Delta|$, with $\mathsf{W}=1$ when $|\Delta|=1$. Here we take a minimal normal subgroup $\Delta_0\trianglelefteq \Delta$; since $\Delta$ is solvable, $\Delta_0$ is elementary abelian. Next we set $\overline{\Delta} = \Delta/\Delta_0$ and assume by induction that $\overline{\Delta}$ embeds into an iterated split elementary abelian group $\mathsf{W}_0$. Then we choose a set-theoretic section $s\colon \overline{\Delta}\to \Delta$ of the quotient map. On elements $s(x)a$ with $x\in\overline{\Delta}$ and $a\in\Delta_0$, left multiplication by $g\in\Delta$ sends the coset label $x$ to $\bar{g}x$ and multiplies the fiber coordinate on the left by the cocycle $s(\bar{g}x)^{-1}g s(x)\in\Delta_0$. This gives us a faithful embedding of $\Delta$ into the regular wreath product $\Delta_0\wr \overline{\Delta}$. If we extend the regular module $\Delta_0^{\overline{\Delta}}$ by zero on the remaining cosets of $\overline{\Delta}$ in $\mathsf{W}_0$, we embed $\Delta$ into the split extension $\Delta_0^{\mathsf{W}_0}\rtimes \mathsf{W}_0$, whose kernel is elementary abelian. By induction, we obtain our desired group $\mathsf{W}\supseteq \Delta$.
+
+Now we choose two distinct primes $b, c > |\mathsf{W}|$ and define
+\begin{equation}\label{eq:group-G}
+  \mathsf{V} = \mathbb{F}_b[\mathsf{W}], \qquad
+  \mathsf{U} = \mathbb{F}_c[\mathsf{V}], \qquad
+  G = (\mathsf{U}\rtimes \mathsf{V})\rtimes \mathsf{W}.
+\end{equation}
+Here $\mathsf{W}$ acts on $\mathsf{V}$ by its regular left permutation action on the basis of $\mathsf{V}$. On $\mathsf{U}$, the subgroup $\mathsf{V}$ acts by left translation on its basis $\{e_v : v\in\mathsf{V}\}$, while $\mathsf{W}$ acts via its induced action on the index set $\mathsf{V}$. Thus we identify $\Delta\subset \mathsf{W}$ with its copy inside the section of~\eqref{eq:group-G}.
+
+\begin{lemma}\label{lem:no-subnormal}
+No nontrivial subgroup of $\Delta$ is subnormal in $G$.
+\end{lemma}
+
+\begin{proof}
+Suppose $D\le \Delta$ is subnormal in $G$, and let us project to $\overline{G}=G/\mathsf{U}\simeq \mathsf{V}\rtimes \mathsf{W}$. Its image (which we still write as $D$) is subnormal in $\overline{G}$. For any $x\in D$, we take a subnormal chain $D = D_r \trianglelefteq D_{r-1} \trianglelefteq \cdots \trianglelefteq D_0 = \overline{G}$. By induction on $i$, we have $[D_{i-1},x]\subseteq D_i$, so the $r$-fold commutator $[\mathsf{V}, x, \dots, x]$ lies in $D\cap \mathsf{V} = 1$. Since $b>|\mathsf{W}|$, the order of $x$ is coprime to $b$. Hence the linear operator $\mathrm{ad}(x) = x-1$ on the $\mathbb{F}_b$-vector space $\mathsf{V}$ is diagonalizable over $\overline{\mathbb{F}}_b$, and we get $[\mathsf{V},x] = [[\mathsf{V},x],x] = \cdots$. Therefore we find $[\mathsf{V},x] = 0$, so $x$ acts trivially on the regular module $\mathsf{V}=\mathbb{F}_b[\mathsf{W}]$. Since the regular action is faithful, we conclude that $x=1$.
+\end{proof}
+
+To control the archimedean signature and Fitting height $h\ge 1$, we build a second sequence $J_1, J_2, \dots, J_h$ by induction. First we set $J_1 = C_2$ generated by an involution $t$. Given $J_i$ with a distinguished involution $t\in J_i$, we choose a fresh odd prime $p_{i+1} > |J_i|$, we let $I_{i+1}\subset \mathbb{F}_{p_{i+1}}[J_i]$ be the augmentation submodule (the kernel of the sum-of-coefficients map), and we form the split extension $J_{i+1} = I_{i+1}\rtimes J_i$ with section involution $t$.
+
+\begin{lemma}\label{lem:fitting-h}
+For every $i\ge 1$, the group $J_i$ is solvable of Fitting height exactly $i$, and the involution $t$ normally generates $J_i$. Setting
+\begin{equation}\label{eq:group-Q}
+  Q = (J_h \times J_h) \rtimes C_2,
+\end{equation}
+where the outer involution swaps the two factors, the subgroup $I = J_h\times 1\le Q$ is subnormal and core-free, and the normal closure of $(t,1)$ in $Q$ is $J_h\times J_h$.
+\end{lemma}
+
+We give the proof of Lemma~\ref{lem:fitting-h} in Appendix~\ref{app:fitting}.
+
+\subsection{The nonnormal field, minimality, and Fitting height}\label{subsec:field-min}
+
+Now we fix a stage $j$ with odd-degree totally real field $B = B_j = K_j^{H_j}$. In Appendix~\ref{app:indep-conj}, we carry out our Grunwald--Wang construction so that all conjugate blocks stay independent over $K_j$. That construction gives us a totally real Galois extension $A/B$ with group $G$ and an independent Galois extension $C/B$ with group $Q$, so that $\Gal(AC/B)\simeq G\times Q$. Both split completely at every selected finite marker prime of stage $j$. Both are also linearly disjoint over $B$ from the compositum of $K_j$ with the normal closures of our finitely many stage-$j$ ground fields $F$.
+
+To control the archimedean conjugations in $C/B$, we build $C$ one elementary abelian layer of $Q$ at a time. First we choose a totally real quadratic extension of $B$ for the outer $C_2$-quotient of $Q$. The next kernel in $Q$ is the regular $\mathbb{F}_2[C_2]$-module $C_2\times C_2 = J_1\times J_1$, and above each real place of $B$ we ramify exactly one of the two archimedean coordinates so that complex conjugation lies in the conjugacy class of $(t,1)$ inside $(J_1\times J_1)\rtimes C_2$. At each later step $i\to i+1$, our kernel $I_{i+1}\times I_{i+1}$ has odd prime exponent $p_{i+1}$ and is a module for the prior quotient via swapping. In the preimage of any involution under an odd-order normal kernel, all involutive lifts are conjugate by Sylow's theorem, since that preimage is a split extension of an odd-order group by $C_2$ and every subgroup of order~$2$ is a Sylow $2$-subgroup. Thus at every real place of $B$, complex conjugation in $\Gal(C/B)\simeq Q$ stays conjugate to $(t,1)$.
+
+We now set
+\begin{equation}\label{eq:field-E}
+  Z = C^I, \qquad E = Z A^\Delta, \qquad M = ZA.
+\end{equation}
+We verify parts~(1) and~(2) of Theorem~\ref{thm:E} apart from the character-span obstruction, which we prove in Section~\ref{subsec:char-obs}.
+
+\begin{proposition}\label{prop:minimality}
+With $Z,E,M$ as in~\eqref{eq:field-E}:
+\begin{enumerate}
+\item The normal closure of $E$ over $B$ is $AC$, with $\Gal(M/E)\simeq\Delta$. Moreover, $Z/B$ and $M/B$ are cyclic towers, and $M$ is the smallest cyclic tower over $B$ containing $E$ (even inside $\overline{\mathbb{Q}}$).
+\item Above every real place of $B$, every intermediate field of $M/Z$ has both real and nonreal embeddings.
+\item The absolute normal closure $\widetilde{E}$ of $E$ over $\mathbb{Q}$ has Fitting height exactly $h$ above its maximal totally real subfield.
+\item After compositum with any stage-$j$ ground field $F$, assertions~(1) and~(3) persist for $FE/FB$ and $FM$; if $F$ is totally real, every intermediate field of $FM/FE$ has mixed signature above every real place of $FB$, while if $F$ is CM, every intermediate field of $FM/FE$ is totally imaginary and not CM.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Inside $\Gal(AC/B)\simeq G\times Q$, the fixing subgroup of $E$ is $\Delta\times I$. By Lemma~\ref{lem:no-subnormal} on the $G$-factor and core-freeness of $I$ in $Q$ from Lemma~\ref{lem:fitting-h}, the largest subnormal subgroup of $G\times Q$ inside $\Delta\times I$ is $1\times I$, and $\Delta\times I$ is core-free in $G\times Q$. Thus $AC$ is the normal closure of $E$ over $B$, and we have $\Gal(M/E)\simeq (\Delta\times I)/(1\times I)\simeq\Delta$. Since $G\times Q$ is solvable and $1\times I$ is subnormal, we refine a subnormal chain from $1\times I$ to $G\times Q$ to obtain a prime-cyclic filtration of $M/B$; likewise $I\trianglelefteq J_h\times J_h\trianglelefteq Q$ gives us one for $Z/B$. Now let $N/B$ be any cyclic tower that contains $E$ inside $\overline{\mathbb{Q}}$, and let us pick a finite Galois closure $L\supseteq NAC$ over $B$. Then $\Gal(L/N)$ is subnormal in $\Gal(L/B)$, so its image in $\Gal(AC/B)\simeq G\times Q$ is subnormal inside $\Delta\times I$. It therefore lies in $1\times I$, so we have $N\supseteq (AC)^{1\times I} = M$.
+
+For~(2), we fix any real place of $B$; its complex conjugation in $Q$ is conjugate to $(t,1)$. One prolongation to $C$ has conjugation $(t,1)\in I$, which fixes $Z=C^I$ and gives us a real embedding of $Z$. If we conjugate by the swap element, we obtain another prolongation with conjugation $(1,t)\notin I$, which yields a nonreal embedding of $Z$. Since $A/B$ is totally real, complex conjugation acts trivially on $A$. Both real and nonreal embeddings therefore lift to $M=ZA$ and to every intermediate field of $M/Z$.
+
+For~(3), complex conjugation in $AC/B$ generates the normal closure of $(t,1)$ in $Q$, which equals $J_h\times J_h$ by Lemma~\ref{lem:fitting-h} and acts trivially on $A$. The absolute normal closure $\widetilde{E}$ over $\mathbb{Q}$ is generated by the $\mathbb{Q}$-conjugates of $AC$. Since $B$ is totally real, every complex conjugation in $\Gal(\widetilde{E}/\mathbb{Q})$ fixes every conjugate of $B$. Hence the subgroup $N_{\mathrm{conj}}\trianglelefteq \Gal(\widetilde{E}/\mathbb{Q})$ generated by all complex conjugations fixes the maximal totally real subfield $\widetilde{E}^+$ of $\widetilde{E}$. If we restrict to the product of the conjugates of $AC$, we embed $N_{\mathrm{conj}}$ faithfully into a finite direct product of copies of $J_h\times J_h$, while projection onto our chosen copy of $AC$ maps $N_{\mathrm{conj}}$ onto $J_h\times J_h$. Since Fitting height is nonincreasing under subgroups and quotients and is invariant under finite direct products, we conclude that $N_{\mathrm{conj}}$ has Fitting height exactly $h$.
+
+For~(4), linear disjointness of $AC$ from the normal closure of $F$ over $B$ preserves $\Gal(FAC/FB)\simeq G\times Q$. We immediately recover~(1), along with our prolongation choices at every real place of $FB$ when $F$ is totally real. For the absolute normal closure $\widetilde{FE}$ of $FE$ over $\mathbb{Q}$, once we adjoin the normal closure of $F$, we embed $N_{\mathrm{conj}}(\widetilde{FE})$ into $C_2\times N_{\mathrm{conj}}(\widetilde{E})$ and map it onto $N_{\mathrm{conj}}(\widetilde{E})$. Here our first factor is trivial if $F$ is totally real, or else is generated by the central complex conjugation of $F$ if $F$ is CM. Since $C_2$ has Fitting height~$1\le h$, the Fitting height stays equal to $h$. Finally, if $F$ is CM, no field containing $F$ has a real embedding, so every $Y$ with $FE\subseteq Y\subseteq FM$ is totally imaginary. Yet $Y$ contains our mixed-signature field $Z$. Every subfield of a CM field is either totally real or CM, since complex conjugation is central in the normal closure of a CM field and acts on any subfield either trivially or with no real fixed points. Thus $Y$ is not CM.
+\end{proof}
+
+\subsection{The subnormal character-span obstruction and joint disjointness}\label{subsec:char-obs}
+
+In Appendix~\ref{app:nonnormal}, we prove two further facts about our field $E = ZA^\Delta$. First, we show that the permutation representation of $E/B$ lies outside the span of one-dimensional characters induced from subnormal subgroups in any finite Galois enlargement or Weil-group refinement. Second, since we realize each elementary abelian layer of $G$ and $Q$ by Grunwald--Wang at fresh rational primes that split in earlier closures, all $[B_j:\mathbb{Q}]$ conjugate blocks of $A_j C_j$ over $K_j$ stay independent, and our compositum $\bigcup_m \prod_{j=1}^m A_j C_j$ is linearly disjoint from $T_d(P)$.
+
+\begin{proposition}\label{prop:char-obs}
+Let $L/B$ be any finite Galois extension containing $AC$. The permutation representation $\mathbb{C}[\Gal(L/B)/\Gal(L/E)]$ does not lie in the complex linear span of representations induced from one-dimensional characters of subnormal subgroups of $\Gal(L/B)$ (or even of open subnormal finite-index subgroups $W_K\le W_B$, that is, Weil subgroups corresponding to subnormal subgroups $\Gal(L'/K)\le \Gal(L'/B)$ of finite Galois enlargements $L'/B$). The same holds over $FB$ for every stage-$j$ ground field $F$.
+\end{proposition}
+
+Here is the core idea, proved in full in Appendix~\ref{app:char-obs}. For any $1\ne x\in \Delta$, we let $S$ be the smallest subnormal subgroup of $G$ containing $x$, and we construct an explicit nonzero $x$-fixed element $v\in [\mathsf{U},[\mathsf{V},x]]\subseteq S'$ inside the derived subgroup of $S$. Any subnormal subgroup containing $x$ or $vx$ contains $S$, so every subnormal one-dimensional character induction takes the same value on $x$ and $vx$. Yet $vx$ fixes no coset of $\Delta$ in $G$, while $x$ fixes at least the identity coset. Once we take invariants under $\ker(\Gal(L/B)\twoheadrightarrow G)$, we project this separation down to $G$.
+
+At stage $j$, once we fix our finite list of stage-$j$ ground fields $F$, we let $M_{j-1}/\mathbb{Q}$ be the compositum of the absolute normal closures of $A_i C_i$ for $1\le i\le j-1$, the fields $K_1\cdots K_{j-1}$, and the normal closures of those stage-$j$ ground fields $F$. By~\cite[\S 7.2 and Remark~7.2]{Go1}, we choose $K_j$ linearly disjoint from $M_{j-1}$ and require our fresh selected primes at stage $j$ to split completely in $M_{j-1}$. Next we build each elementary abelian layer of $G$ and $Q$ over $B_j$ by Grunwald--Wang~\cite[Ch.~X]{AT}: we ramify at a single place of a fresh split rational fiber, demand local triviality at every other place in that fiber and at all marker primes, and impose our real signs from Section~\ref{subsec:field-min}. As we verify in Appendix~\ref{app:indep-conj}, this gives us an absolute normal closure $L_j$ of $A_j C_j$ over $\mathbb{Q}$ that is linearly disjoint from $M_{j-1}$, satisfies $A_j C_j\cap K_j = B_j$, and has relative Galois group
+\[
+  \Gal(L_j/K_j) \;\simeq\; \prod_{\sigma\colon B_j\hookrightarrow\overline{\mathbb{Q}}}(G_j\times Q_j).
+\]
+
+\begin{proposition}\label{prop:joint-disjoint}
+Under the Grunwald--Wang construction of Appendix~\ref{app:indep-conj}, the compositum of the fields $A_j C_j$ over all $j\ge 1$ is linearly disjoint over $\mathbb{Q}$ from $T_d(P)$, and therefore preserves the full joint adelic Galois images of all abelian varieties of dimension at most $d/2$ over $P$ and over every subfield of $T_d(P)$. Moreover, including the closures $L_j$ in the splitting conditions of later stages preserves finite local degrees at every rational prime and infinitely many completely split rational primes.
+\end{proposition}
+
+In Appendix~\ref{app:indep-conj}, we prove Proposition~\ref{prop:joint-disjoint} via the $A_{N_j}$-section exclusion of~\cite[\S 7.1 and Appendix~D.3]{Go1}. Our kernel $N=\Gal(L/(L\cap T_d(P)))$ maps onto $\prod A_{N_j}$, which acts transitively on the embeddings of $B_j$ since $H_j$ has odd index. By conjugating a non-distinguished block inside the fixing subgroup $H_0$, we move the distinguished block into $NH_0$, and from that we deduce $NH_0=\Gal(L/\mathbb{Q})$.
+
+\subsection{Automorphy across the entire interval \texorpdfstring{$[FE, FMR]$}{[FE, FMR]}}\label{subsec:interval}
+
+We now complete the proof of Theorem~\ref{thm:E}(4) by writing every intermediate field of $FMR/FE$, including diagonal subfields, as a cyclic tower over a totally real or CM field (Figure~\ref{fig:nonnormal-triple}(a)).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_nonnormal_and_triple.pdf}
+\caption{Top panel~(a): Galois lattice of the nonnormal interval $FE\subseteq Y\subseteq FMR$ in Theorem~\ref{thm:E}(4); setting $X = L_*\cap Y$ with $L_*=AR$ factors every intermediate field as $Y=FZX$, a cyclic tower over the totally real or CM field $X$. Bottom panel~(b): positive density example $1+\eta\,C_4(x_1)C_4(x_2)C_4(x_3)$ on the slice $x_1=x_2=2$, illustrating why $|\eta|<1/125$ keeps the density strictly positive while preserving all pairwise and $(m,1,2)$ moments.}
+\label{fig:nonnormal-triple}
+\end{figure}
+
+Let $R/FB$ be as in Theorem~\ref{thm:E}(4), allowing $R=FB$. We set $L_* = AR$. Since $A/B$ and $R/FB$ are Galois, $L_*/FB$ is Galois. It is totally real in the totally real case of~\cite[Theorem~A]{Go1} when $R$ is totally real, and CM whenever $F$ or $R$ is CM. Also we have $FMR = FZAR = FZL_*$.
+
+Let $Y$ be any intermediate field with $FE\subseteq Y\subseteq FMR$. We set
+\begin{equation}\label{eq:interval-X}
+  X = L_* \cap Y.
+\end{equation}
+Since $Z\subset E\subset Y$, we have $FZ\subseteq Y\subseteq FZL_*$. For the Galois extension $FZL_*/FZ$, restriction embeds its Galois group into $\Gal(L_*/FB)$ and identifies $\Gal(FZL_*/Y)$ with $\Gal(L_*/X)$. By Galois theory, we therefore obtain
+\begin{equation}\label{eq:Y-decomp}
+  Y = FZX.
+\end{equation}
+Since $X$ is a subfield of the totally real or CM field $L_*$ that contains $FB$, $X$ itself is totally real or CM. In the setting of~\cite[Theorem~C]{Go1}, $F$ is CM, $R/FB$ keeps at least two primes of $\mathcal{P}$ unramified over $\mathbb{Q}$, and $A/B$ splits completely at every prime of $\mathcal{P}$. Thus $X\subseteq L_* = AR$ is CM and stays unramified at those same two primes of $\mathcal{P}$. By~\cite[Theorem~A or~C]{Go1}, every requested symmetric power $\Sym^m$ therefore has a strong realization over $X$.
+
+Since $Z/B$ is a cyclic tower, base change shows that $Y/X = (FZX)/X = XZ/X$ is also a cyclic tower. By~\cite[Lemma~2.2(1)]{Go1} (prime cyclic base change~\cite{AC}, which preserves cuspidality and all local parameters without constructing a new Galois representation on a mixed-signature field), we transfer every requested $\Sym^m$ to a strong realization over $Y$ and over every further cyclic tower above $Y$. We thus cover arbitrary diagonal subfields $Y\in[FE,FMR]$ with no restriction on $\Gal(R/FB)$, which finishes the proof of Theorem~\ref{thm:E}. \qed
+
+\begin{remark}[Link to Sections~\ref{sec:rs} and~\ref{sec:descent}]\label{rem:interval-to-rs}
+Every field $Y\in[FE,FMR]$, and every further cyclic tower above $Y$, satisfies Theorem~\ref{thm:F} directly. Even without the two-prime marker condition on $R$, the decomposition $Y=FZX$ writes $Y$ as a cyclic tower over the totally real or CM field $X$. When we pass to the Galois closure of $L_*$ over $F$ (which is still totally real or CM and contains $L_*$) and adjoin it to $Y$, we cover $FMR$. Hence we can apply Theorem~\ref{thm:G} and Corollary~\ref{cor:H} directly over $Y$, independently of automorphy thresholds.
+\end{remark}
+
+\section{Completed Rankin--Selberg products on automorphy fields}\label{sec:rs}
+
+We now prove Theorem~\ref{thm:F}. Recall our setup from Section~\ref{subsec:intro-FG}: $U_1,\dots,U_k$ are projectively independent, unitarily normalized two-dimensional objects defined over subfields of a common totally real or CM base field $F$, with finite-order unitary determinants $\delta_i$ and tempered local prescriptions $P_{i,0}=\mathbf{1}$ and $P_{i,m} = \Sym^m U_i$ for $m\ge 1$.
+
+\subsection{Completed \texorpdfstring{$L$}{L}-functions and connected monodromy}\label{subsec:rs-setup}
+
+At every finite place $w$ of a number field $Y$, a tempered Weil--Deligne prescription $\Phi_w$ on $W_{Y_w}\times \SL_2(\mathbb{C})$ has local $L$-factor
+\[
+  L(s, \Phi_w) = \det\big(1 - q_w^{-s}\mathrm{Frob}_w \,\big|\, (\Phi_w^{N=0})^{I_w}\big)^{-1},
+\]
+where $N$ is the monodromy operator of $\SL_2(\mathbb{C})$ and $\mathrm{Frob}_w$ acts by the semisimplified diagonal $(w, \diag(|w|^{1/2}, |w|^{-1/2}))$ of~\cite[\S 2.1]{Go1}. When we include the archimedean Gamma factors and local epsilon factors $\varepsilon(s, \Phi_w, \psi_w)$ of Deligne~\cite{Del} and Tate~\cite{Ta}, the completed $L$-function $\Lambda_Y(s,\Phi)$ satisfies~\eqref{eq:fe} whenever $\Phi$ comes from an automorphic representation or a Rankin--Selberg product of two automorphic representations.
+
+We first verify that projective independence forces maximal connected derived Galois monodromy on our list.
+
+\begin{lemma}\label{lem:product-sl2}
+Let $\ell$ be a common large-image coefficient prime for $U_1,\dots,U_k$ (chosen compatibly with the fixed complex embeddings via $\overline{\mathbb{Q}}_\ell\simeq\mathbb{C}$; such $\ell$ exist because each $U_i$ has large image on a set of primes of positive density, indeed density~$1$ after a finite coefficient check). On every open subgroup of $G_F$, the connected algebraic monodromy group of the derived image of $\bigoplus_{i=1}^k U_{i,\ell}$ equals $\prod_{i=1}^k \SL_2$.
+\end{lemma}
+
+\begin{proof}
+For each single object $U_i$, the connected derived algebraic monodromy group is $\SL_2$ by~\cite[\S\S 4, 6 and Appendices~A.2--A.3]{Go1}. Thus the Lie algebra $\mathfrak{g}$ of the connected derived monodromy group of the joint system is a subdirect Lie subalgebra of $\bigoplus_{i=1}^k \mathfrak{sl}_2$. We prove that $\mathfrak{g} = \bigoplus_{i=1}^k \mathfrak{sl}_2$ by induction on $k$, since the case $k=1$ is known.
+
+Suppose $k\ge 2$ and the projection of $\mathfrak{g}$ onto the first $k-1$ summands is all of $\bigoplus_{i=1}^{k-1}\mathfrak{sl}_2$. We let $\mathfrak{k}\trianglelefteq \mathfrak{g}$ be the kernel of this projection, viewed inside the $k$-th summand $\mathfrak{sl}_2$. Since $\mathfrak{sl}_2$ is simple, either $\mathfrak{k}=\mathfrak{sl}_2$, which gives $\mathfrak{g}=\bigoplus_{i=1}^k\mathfrak{sl}_2$, or $\mathfrak{k}=0$. In the latter case, $\mathfrak{g}$ is the graph of a surjective Lie algebra homomorphism $\phi\colon \bigoplus_{i=1}^{k-1}\mathfrak{sl}_2 \twoheadrightarrow \mathfrak{sl}_2$. Since $\mathfrak{sl}_2$ is simple, $\phi$ vanishes on all summands except one index $i_0\in\{1,\dots,k-1\}$ and restricts to an automorphism $\phi_{i_0}\in \mathrm{Aut}(\mathfrak{sl}_2) = \PGL_2$. Every automorphism of $\mathfrak{sl}_2$ is inner. On the connected algebraic monodromy group $H = G^\circ \subset \GL_2\times\GL_2$ of $U_{i_0,\ell}\oplus U_{k,\ell}$, the derived subgroup $H^{\mathrm{der}}$ therefore lies in a conjugate diagonal of $\SL_2\times\SL_2$. Since $H = Z(H)^\circ H^{\mathrm{der}}$ and elements of $Z(H)^\circ$ commute with $H^{\mathrm{der}}$ and are hence scalar in each factor, $H$ maps into the conjugate diagonal of $\PGL_2\times\PGL_2$. Thus $U_{i_0,\ell}$ and $U_{k,\ell}$ are projectively isomorphic on an open subgroup of $G_F$, which contradicts projective independence. For elliptic curves, equal determinants up to finite order turn a projective isomorphism into an actual isomorphism over a finite extension, contradicting Faltings's isogeny theorem~\cite{Fa}.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:F}}\label{subsec:proof-thmF}
+
+Over $Y$, our hypothesis gives for every requested $P_{i,m} = \Sym^m U_i$ ($m\ge 1$) a genuine tempered unitary cuspidal automorphic representation $\Pi_{i,m}$ of $\GL_{m+1}(\mathbb{A}_Y)$ that matches the prescribed local parameters at every place. That assumption holds on every field coming from~\cite[Theorem~A or~C]{Go1}, from Theorem~\ref{thm:E}, and from cyclic towers above them via~\cite[Lemma~2.2(1)]{Go1}. Here we set $\Pi_{i,0}=\mathbf{1}$ on $\GL_1(\mathbb{A}_Y)$.
+
+\emph{Part~(1).} First we take any native cuspidal representation $\Theta$, and we absorb our native unitary Hecke character $\xi$ into it by writing $\Theta' = \Theta\otimes\xi$. By Rankin--Selberg theory for $\GL_{m+1}\times \GL_r$ over $Y$~\cite[Lecture~4, Theorems~4.1--4.3]{Co}, \cite{JPS}, \cite{JS}, our completed $L$-function $\Lambda_Y(s, \Pi_{i,m}\times \Theta')$ continues meromorphically to $\mathbb{C}$ and satisfies~\eqref{eq:fe}. It is entire unless $r=m+1$ and $\Theta' \simeq \Pi_{i,m}^\vee \otimes |\det|^{it_0}$ for some $t_0\in\mathbb{R}$, in which case it has simple poles only at $s = 1 - it_0$ and at the reflected point $s = -it_0$ from~\eqref{eq:fe}. By~\cite{JS76} and Shahidi~\cite[Theorem~5.2]{Sh81}, it never vanishes on $\re s\ge 1$, and~\eqref{eq:fe} rules out zeros on $\re s\le 0$ as well. Gelbart--Shahidi~\cite{GS} gives vertical-strip bounds away from its poles. From absolute convergence for $\re s\gg 1$, Stirling's formula for the archimedean Gamma factors,~\eqref{eq:fe} on the left, and those vertical-strip bounds, we conclude that once we clear the at most two simple poles, we have an entire function of finite Nevanlinna order.
+
+Next we twist by $\Ind_{Y'}^Y \chi$ for a unitary Hecke character $\chi$ along a cyclic tower $Y'/Y$. By prime cyclic base change~\cite{AC}, we lift $\Theta$ to a unitary isobaric sum $\boxplus_\alpha \Theta'_\alpha$ on $Y'$, while $\Pi_{i,m}$ stays cuspidal on $Y'$ by~\cite[Lemma~2.2(1)]{Go1}. By the projection formula and our global epsilon-factor induction in Appendix~\ref{app:epsilon}, we obtain
+\[
+  \Lambda_Y\!\big(s, \Pi_{i,m}\times (\Theta\otimes \Ind_{Y'}^Y \chi)\big) = \prod_\alpha \Lambda_{Y'}\!\big(s, \mathrm{BC}_{Y'/Y}(\Pi_{i,m})\times (\Theta'_\alpha\otimes\chi)\big).
+\]
+This product is therefore entire and a unit on both closed exteriors whenever no summand $\Theta'_\alpha\otimes\chi$ is an imaginary norm twist of $\mathrm{BC}_{Y'/Y}(\Pi_{i,m})^\vee$. Otherwise, each matching summand, counted with multiplicity since a multi-step cyclic tower can produce repeated summands, contributes a pair of poles at $s = 1 - it_0$ and $s = -it_0$.
+
+\emph{Part~(2).} Now we take a permitted multi-coordinate tuple $(m_i)$, which splits into at most two disjoint blocks of types $(m)$, $(1,1)$, or $(1,2)$. First we check that each two-coordinate block is realized by a genuine tempered unitary cuspidal automorphic representation on $Y$ whose local Langlands parameter matches at \emph{every} place:
+\begin{itemize}
+\item For a block $(1,1)$ on indices $(i,j)$ with $i\ne j$, Ramakrishnan's functoriality $\GL_2\times\GL_2\to\GL_4$~\cite[Theorem~M]{Ram} and Kim's all-place local parameter identification~\cite[\S 5.1, Proposition~5.1.5 and proof, p.~161]{Ki} give us an isobaric unitary automorphic representation $\Pi_{(1,1)}$ of $\GL_4(\mathbb{A}_Y)$ with local parameter $\rec_w(\Pi_{i,1,w})\otimes\rec_w(\Pi_{j,1,w})$ at \emph{every} finite and archimedean place. Specifically, Kim applies the converse theorem twice with two different omitted places; strong multiplicity one matches the two isobaric outputs away from those places, so we recover the exact tensor parameter at each omitted place from the other output. We need this all-place control before we take a second tensor product.
+\item For a block $(1,2)$ on indices $(i,j)$ with $i\ne j$, Kim--Shahidi functoriality $\GL_2\times\GL_3\to\GL_6$~\cite[Theorems~A and~5.1]{KS} gives us an isobaric unitary automorphic representation $\Pi_{(1,2)}$ of $\GL_6(\mathbb{A}_Y)$ whose local parameter at every place equals $\rec_w(\Pi_{i,1,w})\otimes\rec_w(\Pi_{j,2,w})$.
+\end{itemize}
+
+To show that each two-coordinate block $\Pi_{(a,b)}$ with $(a,b)\in\{(1,1),(1,2)\}$ is \emph{cuspidal} rather than merely isobaric, we compute the pole order at $s=1$ of its incomplete Rankin--Selberg $L$-function $L^S(s, \Pi_{(a,b)}\times \Pi_{(a,b)}^\vee)$ outside a finite bad set $S$. Since every $\Pi_{i,m}$ is tempered, every local Satake parameter of $\Pi_{(a,b),w}$ for $w\notin S$ has modulus~$1$. Each cuspidal isobaric summand of $\Pi_{(a,b)}$ is thus unitary with no real norm twist $|\det|^c$, and every omitted local Euler factor at $w\in S$ is a unit at $s=1$. By~\cite{JS}, the pole order of $L^S$ at $s=1$ equals the sum of squares of the multiplicities of the cuspidal summands of $\Pi_{(a,b)}$. At each good place $w\notin S$, Clebsch--Gordan gives us
+\begin{equation}\label{eq:clebsch-gordan}
+  \End(\Sym^a U_i) \simeq \bigoplus_{r=0}^a \big(\Sym^{2r} U_i \otimes \delta_i^{-r}\big),
+\end{equation}
+and the same holds for $\Sym^b U_j$. Since our simultaneous automorphy range includes all powers up to $2a$ and $2b$, every piece $\Pi_{i,2r}\otimes\delta_i^{-r}$ ($0\le r\le a$) and $\Pi_{j,2t}\otimes\delta_j^{-t}$ ($0\le t\le b$) is a genuine unitary cuspidal representation on $Y$. Hence we have
+\begin{equation}\label{eq:end-rs}
+  L^S(s, \Pi_{(a,b)}\times\Pi_{(a,b)}^\vee)
+  = \prod_{r=0}^a \prod_{t=0}^b L^S\!\big(s,\, (\Pi_{i,2r}\otimes\delta_i^{-r})\times (\Pi_{j,2t}\otimes\delta_j^{-t})\big).
+\end{equation}
+The $(r,t)=(0,0)$ factor is $\zeta_Y^S(s)$, which has a simple pole at $s=1$. Every remaining factor $(r,t)\ne (0,0)$ has at least one positive symmetric degree. If $r=0<t$ or $t=0<r$, we have the standard $L$-function of a cuspidal representation of rank $2t+1\ge 3$ or $2r+1\ge 3$, which is holomorphic and nonzero at $s=1$. Suppose instead that both $r>0$ and $t>0$, and that a pole occurred at $s=1$; then $\Pi_{i,2r}\otimes\delta_i^{-r} \simeq (\Pi_{j,2t}\otimes\delta_j^{-t})^\vee$ up to an imaginary norm shift. Here we pass to $\End$ to cancel scalar twists, and by Chebotarev density we equate their endomorphism characters on our connected derived Galois group from Lemma~\ref{lem:product-sl2}. Yet since $i\ne j$, the $i$-th $\SL_2$-factor acts nontrivially on $\Sym^{2r} U_i$ and trivially on $\Sym^{2t} U_j$. That is a contradiction. Every $(r,t)\ne(0,0)$ factor is therefore a unit at $s=1$, so~\eqref{eq:end-rs} has a simple pole at $s=1$, and $\Pi_{(a,b)}$ is a single unitary cuspidal representation. Notice that we never need Hodge--Tate regularity of the tensor product.
+
+Finally, we take a tuple with two disjoint blocks $B_1, B_2$, and we realize them by genuine tempered unitary cuspidal representations $\Pi_{B_1}$ and $\Pi_{B_2}$ with exact all-place local parameters. By Part~(1), $\Lambda_Y(s, \Pi_{B_1}\times (\Pi_{B_2}\otimes\xi))$ satisfies~\eqref{eq:fe}, vertical-strip bounds, finite order, and closed-exterior nonvanishing. A pole arises only if $\Pi_{B_2}\otimes\xi$ is an imaginary norm twist of $\Pi_{B_1}^\vee$. Since $B_1$ and $B_2$ use disjoint coordinate sets, once we pass to $\End(\Pi_{B_1})$ and $\End(\Pi_{B_2})$ we cancel both $\xi$ and any imaginary norm twist $|\det|^{it_0}$ at good finite places. By Chebotarev density on the connected derived Galois group $\prod \SL_2$ of Lemma~\ref{lem:product-sl2}, we rule out any such twist, since an active $\SL_2$-factor in $B_1$ acts nontrivially on $\End(\Pi_{B_1})$ and trivially on $\End(\Pi_{B_2})$. For a single positive block, $\Lambda_Y(s, \Pi_{B_1}\otimes\xi)$ is the standard completed $L$-function of a cuspidal representation of rank $\ge 2$, which is entire of finite order and obeys~\eqref{eq:fe}, strip bounds, and closed-exterior nonvanishing. Thus we have proved Theorem~\ref{thm:F}. \qed
+
+\section{Central-character Brauer descent and profinite Chebotarev--Sato--Tate}\label{sec:descent}
+
+In this section we prove Theorem~\ref{thm:G} and Corollary~\ref{cor:H}. The main algebraic tool is a central-character version of integral Brauer induction, which handles arbitrary abelian extensions $P/YR$ without raising the completed $L$-function to a power and without shrinking the inducing subgroups.
+
+\subsection{Central-character integral Brauer induction}\label{subsec:brauer-central}
+
+Let $\widetilde{G}$ be a finite group, $N\trianglelefteq \widetilde{G}$ an abelian normal subgroup, and $G = \widetilde{G}/N$. We prove the following integral induction formula directly for every representation of $\widetilde{G}$.
+
+\begin{proposition}\label{prop:central-brauer}
+Every irreducible complex representation $\tau$ of $\widetilde{G}$ admits an integral virtual-character identity
+\begin{equation}\label{eq:brauer-desc}
+  \chi_\tau = \sum_\alpha n_\alpha\, \Ind_{\widetilde{J}_\alpha}^{\widetilde{G}} \phi_\alpha, \qquad n_\alpha\in\mathbb{Z},
+\end{equation}
+where each $\phi_\alpha\colon \widetilde{J}_\alpha\to \mathbb{C}^\times$ is a one-dimensional character on a subgroup $\widetilde{J}_\alpha = \pi^{-1}(H_\alpha) \le \widetilde{G}$ that is the full inverse image under $\pi\colon \widetilde{G}\twoheadrightarrow G$ of an elementary (in particular, solvable) subgroup $H_\alpha \le G$.
+\end{proposition}
+
+\begin{proof}
+Since $N$ is abelian and normal in $\widetilde{G}$, by Clifford's theorem the restriction $\tau|_N$ splits as a sum of one-dimensional weight characters of $N$ that $\widetilde{G}$ permutes transitively. We fix one weight $\lambda\colon N\to\mathbb{C}^\times$, let $S_0\le\widetilde{G}$ be the stabilizer of $\lambda$ (so $N\le S_0$), and let $W_0$ be the $\lambda$-weight space of $\tau$, of dimension $a\ge 1$. Then $\tau \simeq \Ind_{S_0}^{\widetilde{G}} W_0$. Hence it suffices to expand the character of $W_0$ over $S_0$ in terms of one-dimensional characters on full inverse images in $S_0$ of elementary subgroups of $J = S_0/N \le G$.
+
+Since $N$ acts on $W_0$ by scalars $\lambda$, the action $\rho\colon S_0\to \GL(W_0)\simeq \GL_a(\mathbb{C})$ descends to a projective representation $\bar\rho\colon J \to \PGL_a(\mathbb{C})$. We define the finite central extension $\widetilde{J}$ as the pullback inside $J\times \SL_a(\mathbb{C})$:
+\[
+  \widetilde{J} = \{(j, M)\in J\times \SL_a(\mathbb{C}) : \bar\rho(j) = M \bmod \mathbb{C}^\times\}.
+\]
+We write $q\colon \widetilde{J}\twoheadrightarrow J$ for the first projection. Its kernel $Z_0 = \ker q$ consists of scalar matrices of determinant~$1$, so $Z_0$ is a cyclic central subgroup of order~$a$. We let $\sigma\colon \widetilde{J}\to \SL_a(\mathbb{C})$ be the second projection (the lifted linear representation of $\widetilde{J}$ on $W_0$). Let $\omega\colon Z_0\to\mathbb{C}^\times$ be its tautological central character, so that $\sigma(z) = \omega(z)\cdot\mathrm{Id}_{W_0}$ for $z\in Z_0$.
+
+We next form the fiber product $\widetilde{S} = S_0 \times_J \widetilde{J} = \{(s, \tilde{j})\in S_0\times \widetilde{J} : \pi(s) = q(\tilde{j})\}$. For each $(s,\tilde{j})\in \widetilde{S}$, the matrices $\rho(s)$ and $\sigma(\tilde{j})$ have the same image in $\PGL_a(\mathbb{C})$, so the ratio $\rho(s)\sigma(\tilde{j})^{-1}$ is a scalar $\psi_0(s,\tilde{j})\cdot\mathrm{Id}_{W_0}$. Since scalar matrices commute with all matrices, $\psi_0\colon \widetilde{S}\to \mathbb{C}^\times$ is a one-dimensional character such that $\rho(s) = \psi_0(s,\tilde{j})\,\sigma(\tilde{j})$ on $\widetilde{S}$. On the central subgroup $1\times Z_0 \le \widetilde{S}$, we have $\psi_0(1,z) = \omega(z)^{-1}$.
+
+We now apply classical integral Brauer induction~\cite[Theorems~19 and~20]{SeR} to the representation $\sigma$ of the finite group $\widetilde{J}$ and obtain
+\[
+  \chi_\sigma = \sum_\beta m_\beta\, \Ind_{D_\beta}^{\widetilde{J}} \eta_\beta, \qquad m_\beta\in\mathbb{Z},
+\]
+where each $D_\beta \le \widetilde{J}$ is an elementary subgroup and $\eta_\beta\colon D_\beta\to\mathbb{C}^\times$ is a one-dimensional character. We apply the $\omega$-isotypic central-character projector
+\[
+  (P_\omega f)(g) = |Z_0|^{-1}\sum_{z\in Z_0} \omega(z)^{-1} f(z g)
+\]
+to both sides. Since $\sigma$ transforms by $\omega$ on $Z_0$, we have $P_\omega(\chi_\sigma) = \chi_\sigma$. On each individual term $\Ind_{D_\beta}^{\widetilde{J}} \eta_\beta$, direct evaluation on cosets splits into two cases:
+\begin{enumerate}
+\item If $\eta_\beta|_{D_\beta\cap Z_0} \ne \omega|_{D_\beta\cap Z_0}$, then averaging over $D_\beta\cap Z_0$ annihilates the sum, so we obtain $P_\omega(\Ind_{D_\beta}^{\widetilde{J}} \eta_\beta) = 0$.
+\item If $\eta_\beta|_{D_\beta\cap Z_0} = \omega|_{D_\beta\cap Z_0}$, then since $Z_0$ is central, $\eta_\beta$ and $\omega$ glue uniquely to a character $\tilde\eta_\beta\colon D_\beta Z_0 \to \mathbb{C}^\times$ extending both. By induction in stages, we obtain
+\begin{equation}\label{eq:proj-exact1}
+  P_\omega\!\left(\Ind_{D_\beta}^{\widetilde{J}} \eta_\beta\right) = \Ind_{D_\beta Z_0}^{\widetilde{J}} \tilde\eta_\beta,
+\end{equation}
+with exact integer coefficient~$1$ and no denominator.
+\end{enumerate}
+Indeed, for any $g\in\widetilde{J}$, we compute
+\[
+  |Z_0|^{-1}\sum_{z\in Z_0}\omega(z)^{-1}\!\left(\frac{1}{|D_\beta|}\sum_{\substack{y\in\widetilde{J}\\ yzg y^{-1}\in D_\beta}} \eta_\beta(yzgy^{-1})\right)
+  = \frac{1}{|D_\beta|\,|Z_0|}\sum_{y\in\widetilde{J}}\sum_{\substack{z\in Z_0\\ z ygy^{-1}\in D_\beta}} \omega(z)^{-1}\eta_\beta(z ygy^{-1}).
+\]
+The inner sum is nonempty exactly when $ygy^{-1}\in D_\beta Z_0$. In that case $z$ ranges over the unique coset $(D_\beta\cap Z_0) z_0$ with $z_0 ygy^{-1}\in D_\beta$, and on this coset $\omega(z)^{-1}\eta_\beta(z ygy^{-1})$ is constant and equals $\tilde\eta_\beta(ygy^{-1})$. The inner sum thus gives $|D_\beta\cap Z_0|\,\tilde\eta_\beta(ygy^{-1})$. When we divide by $|D_\beta|\,|Z_0| = |D_\beta\cap Z_0|\,|D_\beta Z_0|$, we obtain~\eqref{eq:proj-exact1} identically.
+
+For each surviving term, we set $H_\beta = q(D_\beta Z_0) = q(D_\beta) \le J$. Since any homomorphic image of a finite $p$-elementary group is $p$-elementary, $H_\beta$ is an elementary (hence solvable) subgroup of $J$. When we pull back to $\widetilde{S} = S_0\times_J \widetilde{J}$ and twist each term by the scalar character $\psi_0$, we find
+\[
+  \chi_{\rho\circ \mathrm{pr}_1} = \psi_0 \cdot (\chi_\sigma\circ \mathrm{pr}_2)
+  = \sum_{\beta \text{ surviving}} m_\beta\, \Ind_{\mathrm{pr}_2^{-1}(D_\beta Z_0)}^{\widetilde{S}} \big(\psi_0\cdot (\tilde\eta_\beta\circ \mathrm{pr}_2)\big).
+\]
+Here we have $\mathrm{pr}_2^{-1}(D_\beta Z_0) = \{(s,\tilde{j})\in \widetilde{S} : \pi(s)\in H_\beta\} = \mathrm{pr}_1^{-1}(\widetilde{J}_\beta)$, where $\widetilde{J}_\beta = \pi^{-1}(H_\beta)\le S_0$ is the full inverse image of $H_\beta$ in $S_0$ (and also in $\widetilde{G}$, since $N\le S_0$). On the kernel $1\times Z_0 = \ker(\mathrm{pr}_1)$ of $\mathrm{pr}_1\colon \widetilde{S}\twoheadrightarrow S_0$, the product character $\psi_0\cdot (\tilde\eta_\beta\circ\mathrm{pr}_2)$ takes the value $\omega(z)^{-1}\omega(z) = 1$. Hence it descends uniquely to a one-dimensional character $\phi_\beta\colon \widetilde{J}_\beta\to \mathbb{C}^\times$, so we obtain $\chi_{W_0} = \sum_\beta m_\beta\,\Ind_{\widetilde{J}_\beta}^{S_0} \phi_\beta$. When we induce from $S_0$ to $\widetilde{G}$, we arrive at~\eqref{eq:brauer-desc} with exact integer coefficients.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:G}}\label{subsec:proof-thmG}
+
+Let $T/F$, $R/F$, $X$, $Y/X$, and $P/Y$ be as in Theorem~\ref{thm:G}. We set $F_1 = X\cap R$. Since $R/F$ is Galois and $T\subseteq X\subseteq TR$, Galois restriction to $R$ gives $X = T F_1$. Since $T/F$ and $Y/X$ are cyclic towers, $Y/F_1$ is a cyclic tower as well (the base change $T F_1/F_1$ of $T/F$ followed by $Y/X$). Also $F_1\subseteq R$ is totally real or CM.
+
+For the given tuple $(m_i)$ of Theorem~\ref{thm:F}(2), we form the finite simultaneous list of two-dimensional objects $U_i$ and symmetric powers up to $\max_i(2m_i)$, including the extra powers needed for any two-coordinate block. By~\cite[Theorems~A and~C and Section~3.2]{Go1}, we choose the selected primes $\mathcal{P}$ (in the CM case) unramified in $R/\mathbb{Q}$. We choose the totally real symmetric-group closure $K/\mathbb{Q}$ linearly disjoint from the Galois closure of $R/\mathbb{Q}$ over $\mathbb{Q}$. Then $RK$ is a finite Galois extension of $F_1$ that is totally real or CM; in the CM case it stays unramified at every prime of $\mathcal{P}$, since $K$ splits completely at $\mathcal{P}$. By~\cite[Theorem~A or~C]{Go1}, every requested symmetric power in our list has a strong realization over $RK$.
+
+Now let $E_0 \le \Gal(RK/F_1)$ be \emph{any} solvable subgroup, and let $V_0 = (RK)^{E_0}$ be its fixed field. Since $RK$ is totally real or CM, $V_0$ is also totally real or CM, and $RK/V_0$ is solvable Galois. By~\cite[Lemma~2.2(2)]{Go1} (prime-cyclic descent via~\cite[Proposition~6.5.13(2)]{ACC}, adjusting each prime step by a quotient character via Schur's lemma, matching all finite local parameters by~\cite[Lemma~2.1]{Go1}, and fixing archimedean parameters by complex restriction and determinant), we descend every requested symmetric power in our list to a strong realization over $V_0$. Notice that $V_0$ need not contain $B$.
+
+Next, we set $P' = PK$, which is finite Galois over $Y$ and contains $YRK$ with $P'/YRK$ abelian since $P/YR$ is abelian. We write $\widetilde{G} = \Gal(P'/Y)$, $N = \Gal(P'/YRK)\trianglelefteq \widetilde{G}$ (which is abelian), and $G = \widetilde{G}/N = \Gal(YRK/Y)$. We inflate $\tau$ to $\widetilde{G}$ and apply Proposition~\ref{prop:central-brauer} to each irreducible constituent of $\tau$, so that
+\begin{equation}\label{eq:tau-brauer}
+  \chi_\tau = \sum_\alpha n_\alpha\, \Ind_{\widetilde{J}_\alpha}^{\widetilde{G}} \phi_\alpha, \qquad n_\alpha\in\mathbb{Z},
+\end{equation}
+where each $\widetilde{J}_\alpha = \pi^{-1}(H_\alpha)$ is the full inverse image of an elementary (hence solvable) subgroup $H_\alpha \le G = \Gal(YRK/Y)$, and $\phi_\alpha\colon \widetilde{J}_\alpha\to \mathbb{C}^\times$ is a one-dimensional character. The fixed field of $\widetilde{J}_\alpha$ in $P'$ coincides with the fixed field $Y_\alpha = (YRK)^{H_\alpha}$ of $H_\alpha$ in $YRK$.
+
+For each $\alpha$, we restrict $H_\alpha$ to $RK$ to get a solvable subgroup $J_\alpha \le \Gal(RK/(RK\cap Y)) \le \Gal(RK/F_1)$. Its fixed field $V_\alpha = (RK)^{J_\alpha}$ is totally real or CM, and we have $Y_\alpha = Y V_\alpha$. Since $Y/F_1$ is a cyclic tower, base change shows that $Y_\alpha/V_\alpha$ is a cyclic tower. By the solvable descent above, all requested symmetric powers admit strong realizations over $V_\alpha$, and by~\cite[Lemma~2.2(1)]{Go1} we transfer them to strong realizations over $Y_\alpha$. Hence we apply Theorem~\ref{thm:F}(2) on $Y_\alpha$ with the unitary Hecke character $\xi_\alpha = \phi_\alpha \cdot (\xi\circ \mathrm{Nm}_{Y_\alpha/Y})$. Each completed $L$-function
+\[
+  \Lambda_{Y_\alpha}\!\left(s,\, \bigotimes_i P_{i,m_i}|_{Y_\alpha}\otimes \phi_\alpha \otimes (\xi\circ \mathrm{Nm}_{Y_\alpha/Y})\right)
+\]
+is entire of finite order, obeys~\eqref{eq:fe}, and is a unit on both closed exteriors $\re s\ge 1$ and $\re s\le 0$.
+
+In Appendix~\ref{app:epsilon}, we check that~\eqref{eq:tau-brauer} gives the exact equality of completed $L$-functions and completed functional equations (with exact conductors and epsilon factors) for $\re s\gg 1$, and hence everywhere by meromorphic continuation:
+\begin{equation}\label{eq:brauer-L-prod}
+  \Lambda_Y\!\left(s, \bigotimes_i P_{i,m_i}\otimes \tau \otimes \xi\right)
+  = \prod_\alpha \Lambda_{Y_\alpha}\!\left(s, \bigotimes_i P_{i,m_i}|_{Y_\alpha}\otimes \phi_\alpha \otimes (\xi\circ \mathrm{Nm}_{Y_\alpha/Y})\right)^{n_\alpha}.
+\end{equation}
+Since~\eqref{eq:tau-brauer} also holds for the contragredient $\tau^\vee$ (with each $\phi_\alpha$ replaced by $\phi_\alpha^{-1}$), when we multiply the completed functional equations~\eqref{eq:fe} of the factors on the right-hand side of~\eqref{eq:brauer-L-prod} raised to the integer powers $n_\alpha$, we recover~\eqref{eq:fe} for~\eqref{eq:descended-L} with its exact conductor and epsilon factor. Ratios of entire functions of finite Nevanlinna order are meromorphic of finite order, and products and quotients of units on $\re s\ge 1$ and $\re s\le 0$ remain units there. We have thus proved Theorem~\ref{thm:G}. \qed
+
+\subsection{Proof of Corollary~\ref{cor:H} and the pairwise-moment limitation}\label{subsec:corH}
+
+Let $\mathcal{C}$ be the compositum of all CM number fields in $\overline{\mathbb{Q}}$ and $\mathcal{A}$ the maximal abelian extension of $Y\mathcal{C}$, with $\Gamma = \Gal(\mathcal{A}/Y)$. Let $P_0/Y$ be any finite Galois subextension of $\mathcal{A}/Y$. Then $\Gal(P_0 / (P_0\cap Y\mathcal{C}))$ is abelian. Since $P_0/Y$ is finite, $P_0\cap Y\mathcal{C}$ is generated over $Y$ by finitely many elements of $\mathcal{C}$, each lying in a finite CM extension of $F$. When we take the compositum of their Galois closures over $F$ together with $R$, we obtain a finite totally real or CM Galois extension $R'/F$ containing $R$ such that $P_0\cap Y\mathcal{C}\subseteq YR'$. If we set $P = P_0 YR'$, then $P/YR'$ is abelian, $X$ stays intermediate in $TR'/T$, and $\Gal(P_0/Y)$ is a quotient of $\Gal(P/Y)$. Hence we can apply Theorem~\ref{thm:G} to every irreducible representation $\tau$ of every finite quotient of $\Gamma$.
+
+\begin{proof}[Proof of Corollary~\ref{cor:H}]
+Let $C_j(2\cos t) = \sin((j+1)t)/\sin t$ ($j\ge 0$, so $C_j(x)=U_j(x/2)$) be the monic Chebyshev polynomials of the second kind, which form an orthonormal basis of $L^2([-2,2], \mu_{\mathrm{ST}})$ for the semicircle measure $d\mu_{\mathrm{ST}}(x)=\frac{1}{2\pi}\sqrt{4-x^2}\,dx$. Since $Y^{\mathrm{ab}}\subseteq\mathcal{A}$, the finite-order determinants $\delta_i$ factor through $\Gamma$. At each good place $w$, we write $x_i(w)$ for the normalized trace divided by a chosen square root $\delta_i(w)^{1/2}$ (with $\delta_i(w)^{1/2}=1$ for elliptic curves), so that $\mathrm{Tr}(\mathrm{Frob}_w \mid \Sym^j U_i) = (\delta_i(w)^{1/2})^j C_j(x_i(w))$. We fix any finite quotient $\overline{\Gamma} = \Gal(P_0/Y)$ of $\Gamma$, any irreducible representation $\tau$ of $\overline{\Gamma}$, any tuple of nonnegative integers $(m_i)$ permitted by Theorem~\ref{thm:F}(2), and any monomial $\xi = \prod_{k=1}^r \xi_k^{a_k}$ in the given native unitary Hecke characters.
+
+\emph{Case 1: $(m_i)\ne 0$.} We first treat a nontrivial angle mode and consider the completed $L$-function $\Lambda_Y(s, \bigotimes_i P_{i,m_i}\otimes \tau\otimes \xi)$ of~\eqref{eq:descended-L}. By temperedness, each finite local factor is holomorphic and nonvanishing on $\re s\ge 1$, and each archimedean Gamma factor is holomorphic and nonvanishing on $\re s > 0$ (hence on $\re s\ge 1$). When we omit the finitely many ramified and archimedean places, by Theorem~\ref{thm:G} the partial $L$-function $L^S(s)$ is holomorphic and nonvanishing across the line $\re s = 1$. For $\re s > 1$, its negative logarithmic derivative expands as
+\begin{equation}\label{eq:log-deriv}
+  -\frac{(L^S)'}{L^S}(s) = \sum_{w\notin S} b_w (\log q_w)\, q_w^{-s} + \sum_{w\notin S}\sum_{k\ge 2} b_{w,k} (\log q_w)\, q_w^{-ks},
+\end{equation}
+where $b_w = \big(\prod_i (\delta_i(w)^{1/2})^{m_i} C_{m_i}(x_i(w))\big)\,\chi_\tau(\mathrm{Frob}_w)\,\xi(w)$. By temperedness, we have $|b_w|\le D$ and $|b_{w,k}|\le D$ for every $w\notin S$ and $k\ge 2$, where $D = (\dim\tau)\prod_i (m_i+1)$. Since $D\sum_{w, k\ge 2}(\log q_w)q_w^{-k\sigma}$ dominates the higher-power tail in~\eqref{eq:log-deriv}, that tail converges absolutely and is holomorphic on $\re s > 1/2$, hence across $\re s = 1$. When we subtract it from~\eqref{eq:log-deriv}, we see that
+\[
+  F(s) = \sum_{w\notin S} b_w (\log q_w)\, q_w^{-s}
+\]
+extends holomorphically across the closed half-plane $\re s \ge 1$.
+
+To separate real and imaginary parts, we observe that the conjugate-reflected Dirichlet series $\overline{F(\bar{s})} = \sum_{w\notin S} \overline{b_w}(\log q_w) q_w^{-s}$ also extends holomorphically across $\re s \ge 1$. Hence both $F_{\mathrm{Re}}(s) = \tfrac{1}{2}(F(s)+\overline{F(\bar{s})})$ and $F_{\mathrm{Im}}(s) = \tfrac{1}{2i}(F(s)-\overline{F(\bar{s})})$ extend holomorphically across $\re s \ge 1$. Let $Z_0(s) = \sum_{w\notin S} (\log q_w) q_w^{-s}$, which has a simple pole of residue~$1$ at $s=1$ and no other singularities on $\re s = 1$, since $-\zeta_Y'/\zeta_Y$ has a simple pole of residue~$1$ at $s=1$ and its higher-power tail is holomorphic on $\re s > 1/2$. We choose $C > D$, so that $C Z_0(s) + F_{\mathrm{Re}}(s)$ and $C Z_0(s) + F_{\mathrm{Im}}(s)$ have nonnegative real Dirichlet coefficients and a single pole on $\re s = 1$, simple of residue $C$ at $s=1$. When we apply the Wiener--Ikehara Tauberian theorem~\cite{Ko} to each shifted series and subtract $C$ times the prime ideal theorem for $Z_0(s)$, we obtain
+\[
+  \sum_{\substack{w\notin S\\ q_w\le x}} b_w \log q_w = o(x) \qquad (x\to\infty).
+\]
+By discrete Abel partial summation, we convert this into prime-sum cancellation:
+\begin{equation}\label{eq:prime-cancel}
+  \sum_{\substack{w\notin S\\ q_w\le x}} b_w = o(\Li(x)) \qquad (x\to\infty).
+\end{equation}
+
+\emph{Case 2: $(m_i) = 0$.} Now we treat the constant angle mode. If $\xi = 1$ and $\tau$ is nontrivial, then~\eqref{eq:prime-cancel} is the Chebotarev density theorem~\cite{Neu}. Suppose instead that $\xi = \prod_{k=1}^r \xi_k^{a_k}$ has a nonzero exponent tuple $(a_1,\dots,a_r)\in\mathbb{Z}^r\setminus\{0\}$. By Proposition~\ref{prop:central-brauer}, we express $\Lambda_Y(s, \tau\otimes \xi)$ as a signed integral product (product and quotient) of Hecke $L$-functions $\Lambda_{Y_\alpha}(s, \phi_\alpha\cdot(\xi\circ\mathrm{Nm}_{Y_\alpha/Y}))$. We claim that no pullback $\xi\circ \mathrm{Nm}_{Y_\alpha/Y}$ equals a finite-order character times an imaginary norm power $|\cdot|^{it}$ on $Y_\alpha$. Indeed, if we compose $\xi\circ \mathrm{Nm}_{Y_\alpha/Y}$ with the diagonal embedding $\mathbb{A}_Y^\times \hookrightarrow \mathbb{A}_{Y_\alpha}^\times$, we raise $\xi$ to the degree $[Y_\alpha:Y]$, so any such relation makes $\xi^{[Y_\alpha:Y]}$ (and hence $\xi$ itself) a finite-order character times an imaginary norm power, contrary to hypothesis~(1). Each factor $\phi_\alpha\cdot(\xi\circ\mathrm{Nm}_{Y_\alpha/Y})$ is thus a nontrivial non-norm-power unitary Hecke character, so its $L$-function is entire and nonzero on $\re s \ge 1$ by the rank-$1$ case of~\cite[Lecture~4, Theorems~4.1--4.3]{Co} and~\cite{JS76}. By our shift-and-subtract Wiener--Ikehara argument, we then obtain~\eqref{eq:prime-cancel}.
+
+\emph{Deduction of equidistribution.} For a pair $(U_1,U_2)$, every pair of nonnegative integers $(m_1,m_2)$ is permitted by Theorem~\ref{thm:F}(2) as two singleton blocks. Since $\delta_1, \delta_2$ factor through $\Gamma$, the joint finite image of $\overline{\Gamma}$ and $(\delta_1,\delta_2)$ is a finite quotient of $\Gamma$. On each fixed $(\delta_1,\delta_2)$-cell, the determinant phases $(\delta_i(w)^{1/2})^{m_i}$ are constant. Now we combine finite character orthogonality on that joint finite image with Stone--Weierstrass approximation by polynomials in $(C_{m_1}(x_1), C_{m_2}(x_2))$, trigonometric polynomials on $(S^1)^r$, and locally constant class functions on $\Gamma$ that we form by averaging finite-quotient approximants over conjugation in $\Gamma$. Thus we obtain our joint equidistribution law against every continuous function on $[-2,2]^2 \times (S^1)^r \times \Gamma^{\natural}$. Notice that we never need uniform analytic error bounds across quotients of $\Gamma$, nor do we condition on individual infinite conjugacy classes of measure zero. Finally, for an abelian surface $A/F$ over a CM field with totally real quadratic multiplication $\End^0_F(A)=\End^0_{\overline{F}}(A)=M$, our two eigenfactors are projectively independent and account for all Frobenius angles; their joint product semicircle law in every finite quotient of $\Gamma$ gives the convolution law for the normalized trace $x_1(w)+x_2(w)$ of $A$.
+
+\emph{Part~(3).} Next we verify our $1/125$ density example for $C_4(x) = x^4 - 3x^2 + 1$ on $[-2,2]$. Since $C_4(2\cos t) = \sin(5t)/\sin t$, we have $\max_{x\in[-2,2]} C_4(x) = C_4(\pm 2) = 5$, while $C_4'(x) = 2x(2x^2-3)$ yields the interior minimum $C_4(\pm\sqrt{3/2}) = -5/4$. On $[-2,2]^3$, we therefore have
+\[
+  -\frac{125}{4} \;\le\; C_4(x_1)C_4(x_2)C_4(x_3) \;\le\; 125,
+\]
+with $+125$ attained at $(\pm 2,\pm 2,\pm 2)$. Hence for every $0 < |\eta| < 1/125$, our density $\rho_\eta(x_1,x_2,x_3) = 1 + \eta\, C_4(x_1)C_4(x_2)C_4(x_3)$ is strictly positive on all of $[-2,2]^3$, and it touches $0$ at $\eta = -1/125$. Since $\{C_j\}_{j\ge 0}$ is orthonormal with respect to $\mu_{\mathrm{ST}}$, the measure $\rho_\eta\,d\mu_{\mathrm{ST}}^{\otimes 3}$ has total mass~$1$. Moreover, its expectation of $C_{m_1}(x_1)C_{m_2}(x_2)C_{m_3}(x_3)$ vanishes unless $(m_1,m_2,m_3)\in\{(0,0,0),(4,4,4)\}$. Every triple $(m_1,m_2,m_3)$ allowed by Theorem~\ref{thm:F}(2) either has some $m_i=0$ (at most two active coordinates) or splits into a singleton $(m)$ and a pair $(1,1)$ or $(1,2)$, so at least two coordinates are at most~$2$. None of those equals $(4,4,4)$. Thus $\rho_\eta\,d\mu_{\mathrm{ST}}^{\otimes 3}$ preserves every moment from Theorem~\ref{thm:F}(2) while shifting the $(4,4,4)$-moment from $0$ to $\eta\ne 0$.
+\end{proof}
+
+\section{Discussion}\label{sec:discussion}
+
+Our results in Theorems~\ref{thm:E}--\ref{thm:G} and Corollary~\ref{cor:H} separate two regimes. Arbitrary-rank native Rankin--Selberg tests $\Theta$ in Theorem~\ref{thm:F} require genuine automorphy on the field itself, so we prove them on permanence overfields and on the nonnormal fields $Y\in[FE,FMR]$. By contrast, completed functional equations in Theorem~\ref{thm:G} and profinite pairwise Chebotarev--Sato--Tate in Corollary~\ref{cor:H} descend back to the original base field via central-character integral Brauer induction. We claim neither a global cuspidal automorphic representation on every original CM field in every symmetric degree nor entire continuation of arbitrary signed Brauer quotients. Three natural problems remain open.
+
+\begin{openquestion}[Triple Sato--Tate over CM fields beyond pairwise moments]\label{oq:triple}
+Our positive density~\eqref{eq:triple-barrier} shows that all pairwise and $(m,1,2)$ Rankin--Selberg moments together do not force the triple Sato--Tate law for three independent elliptic curves over a CM or totally real field. To reach triples, we need analytic control of $\Sym^{m_1}\otimes \Sym^{m_2}\otimes \Sym^{m_3}$ for every triple where no two indices form a $(1,1)$ or $(1,2)$ block, starting with $(2,2,2)$ and $(1,3,3)$; for instance, $1+\eta\,C_2(x_1)C_2(x_2)C_2(x_3)$ with $|\eta|<1/27$ already preserves every moment of Theorem~\ref{thm:F}(2) while shifting the $(2,2,2)$-moment. Does tensor-product functoriality, starting with $\GL_3\times \GL_3$ and $\GL_2\times \GL_4$, establish the triple Sato--Tate law over CM fields?
+\end{openquestion}
+
+\begin{openquestion}[Automorphy outside all cyclic towers over totally real or CM subfields]\label{oq:nonsolvable}
+In Theorem~\ref{thm:E}, every field $Y\in[FE,FMR]$ that we construct is a cyclic tower over a totally real or CM subfield $X$ ($Y = FZX$, Section~\ref{subsec:interval}), so $\Gal(\widetilde{Y}/\widetilde{Y}^+)$ stays solvable of Fitting height~$h$. Does automorphy of all $\Sym^m$ hold over a nonnormal mixed-signature or totally imaginary non-CM field that is not contained in any cyclic tower over any totally real or CM subfield, for instance one whose Galois closure over such a subfield has group $A_5$?
+\end{openquestion}
+
+\begin{openquestion}[Effective rates across finite quotients of $\Gamma$]\label{oq:effective}
+In Corollary~\ref{cor:H}, we prove equidistribution against continuous functions on $[-2,2]^2\times \Gamma^{\natural}$ quotient by quotient via Wiener--Ikehara, with no uniformity across finite quotients. Do effective zero- and pole-free regions for our completed $L$-functions in Theorem~\ref{thm:G} (from effective zero-free regions for the entire inducing Rankin--Selberg factors $\Lambda_{Y_\alpha}$ together with bounds on Brauer coefficients, inducing degrees, and conductors) yield explicit error terms in the Chebotarev--Sato--Tate law over CM fields that depend polynomially on the conductor and degree of the finite quotient $P_0/Y$?
+\end{openquestion}
+
+\begin{remark}[Scope of the Lean~4 formalization]\label{rem:lean}
+Our Lean~4 formalization (\texttt{v4.35.0}, using only Lean's three standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}) consists of two parts hosted in the shared archive linked in the page-one footnote:
+\begin{enumerate}
+\item \emph{Pure-Mathlib baseline} (\texttt{lean/}, checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32): $18$ unconditional core packages across~\cite{Go1} and this paper. Six of these formalize the wreath-product solvability and zero-subnormal-subgroup theorem (Lemma~\ref{lem:no-subnormal}), iterated augmentation Fitting height~$h$ and core-freeness in $Q$ (Lemma~\ref{lem:fitting-h}), the subnormal character-span obstruction on $G$ (Proposition~\ref{prop:char-obs}; the passage to arbitrary finite enlargements and Weil-group inductions in Appendix~\ref{app:char-obs} is not formalized), conjugate-block transitivity and the Galois interval decomposition $Y=FZX$ (Proposition~\ref{prop:joint-disjoint} and~\eqref{eq:Y-decomp}), Clebsch--Gordan multiplicity, central-character scalar-kernel cancellation, and cycle return-map determinant calculations (Sections~\ref{subsec:proof-thmF} and~\ref{subsec:brauer-central} and Appendix~\ref{app:epsilon}), and Chebyshev semicircle orthonormality, the $1/125$ density example~\eqref{eq:triple-barrier}, and diagonal norm pullback exclusion (Section~\ref{subsec:corH}). We also verify the conditional deduction structures of Theorems~\ref{thm:E}--\ref{thm:G} and Corollary~\ref{cor:H} over explicit typed hypotheses, together with consistency witnesses.
+\item \emph{\texttt{TauCeti} companion} (\texttt{lean\_tauceti/}, pinned at \texttt{TauCeti} revision \texttt{040e460d}, checked with Lean~4 and native \texttt{leanchecker}; no \texttt{lake comparator} run): $19$ unconditional core theorems formalizing the algebraic central-character integral Brauer induction and fiber-product descent package of Proposition~\ref{prop:central-brauer} ($10$ theorems in \texttt{BrauerCentral.lean}, built via \texttt{TauCeti}'s Brauer induction theorem) and the complex shift-and-subtract Wiener--Ikehara prime cancellation, sparse higher-power Euler tail summability on $\re s > 1/2$, and discrete Abel partial summation of Section~\ref{subsec:corH} ($9$ theorems in \texttt{WienerIkeharaShift.lean}), together with a conditional deduction (\texttt{cor\_H\_\allowbreak tauceti\_\allowbreak wiener\_\allowbreak ikehara}) that discharges both $o(N)$ and $o(N/\log N)$ prime-sum cancellation with zero Tauberian assumption and its structural consistency witness.
+\end{enumerate}
+Automorphy lifting, Grunwald--Wang class field theory, Rankin--Selberg analytic continuation and vertical-strip bounds, and global epsilon-factor identities are not formalized in Lean.
+\end{remark}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+
+\appendix
+
+\section{Group-theoretic and Grunwald--Wang proofs for Theorem~\ref{thm:E}}\label{app:nonnormal}
+
+In this appendix, we supply the proofs of Lemma~\ref{lem:fitting-h}, Proposition~\ref{prop:char-obs}, and Proposition~\ref{prop:joint-disjoint} deferred from Section~\ref{sec:nonnormal}.
+
+\subsection{Proof of Lemma~\ref{lem:fitting-h}}\label{app:fitting}
+
+\begin{proof}[Proof of Lemma~\ref{lem:fitting-h}]
+We induct on $i$, the base case $J_1=C_2$ being immediate. Because $p_{i+1}\nmid |J_i|$, Maschke's theorem splits the regular module $\mathbb{F}_{p_{i+1}}[J_i] = I_{i+1}\oplus \mathbb{F}_{p_{i+1}}$, so $J_i$ acts faithfully on $I_{i+1}$. Averaging over $J_i$ vanishes on $I_{i+1}$ and shows that $I_{i+1} = [I_{i+1}, J_i]$. Let $N$ be the normal closure of $t$ in $J_{i+1}$. By induction, the image of $N$ in $J_{i+1}/I_{i+1}\simeq J_i$ equals $J_i$, so for every $g\in J_i$ there exists $u_g\in I_{i+1}$ with $u_g g\in N$. Because $N\trianglelefteq J_{i+1}$ and $I_{i+1}$ is abelian, for every $v\in I_{i+1}$ and $g\in J_i$ we have $[v,g] = [v, u_g g]\in N$. Thus $I_{i+1} = [I_{i+1}, J_i]\subseteq N$, which forces $N = J_{i+1}$.
+
+Next, we identify the Fitting subgroup $F(J_{i+1})$. Since $I_{i+1}$ is a normal $p_{i+1}$-subgroup, $I_{i+1}\subseteq F(J_{i+1})$. In any finite nilpotent group, distinct Sylow subgroups centralize one another. Because $p_{i+1}\nmid |J_i|$, any Sylow $\ell$-subgroup ($\ell\ne p_{i+1}$) of $F(J_{i+1})$ centralizes $I_{i+1}$. Yet the centralizer of $I_{i+1}$ in $J_{i+1}$ is $I_{i+1}$ itself by faithfulness of the $J_i$-action. Thus $F(J_{i+1}) = I_{i+1}$, and $J_{i+1}/F(J_{i+1})\simeq J_i$ has Fitting height $i$ by induction, so $J_{i+1}$ has Fitting height $i+1$.
+
+In $Q = (J_h\times J_h)\rtimes C_2$, the subgroup $I = J_h\times 1$ is normal in the index-$2$ subgroup $J_h\times J_h\trianglelefteq Q$, hence subnormal in $Q$. Its conjugate by the swap involution is $1\times J_h$, which meets $I$ trivially, so $I$ is core-free. Finally, the normal closure of $(t,1)$ in $J_h\times J_h$ is $J_h\times 1$, and conjugating by the swap gives $1\times J_h$, so the normal closure of $(t,1)$ in $Q$ is $J_h\times J_h$.
+\end{proof}
+
+\subsection{Proof of Proposition~\ref{prop:char-obs}}\label{app:char-obs}
+
+\begin{proof}[Proof of Proposition~\ref{prop:char-obs}]
+First we work inside our group $G = (\mathsf{U}\rtimes \mathsf{V})\rtimes \mathsf{W}$ from~\eqref{eq:group-G}, and we pick any nontrivial element $x\in \Delta\subset \mathsf{W}$. We let $S$ be the smallest subnormal subgroup of $G$ containing $x$, where the descending chain $G_0=G$, $G_{i+1} = \langle\langle x \rangle\rangle_{G_i}$ stabilizes. Every commutator of an element of $G_i$ with $x$ lies in $G_{i+1}$. Here we set $\mathsf{V}_0 = [\mathsf{V},x]$; this is nonzero since $\mathsf{W}$ acts faithfully on $\mathsf{V}$. Since $\gcd(|x|,b)=1$, the operator $x-1$ is invertible on $\mathsf{V}_0$, so $[\mathsf{V}_0, x] = \mathsf{V}_0$. By induction on $i$, we have $\mathsf{V}_0\subseteq S$, and one more commutation yields $\mathsf{V}_0 = [\mathsf{V}_0,x]\subseteq S'$. Likewise, $[\mathsf{U},\mathsf{V}_0]$ is the kernel of $\mathsf{V}_0$-averaging in $\mathsf{U}$, and $\gcd(|\mathsf{V}_0|, c)=1$ gives $[[\mathsf{U},\mathsf{V}_0],\mathsf{V}_0] = [\mathsf{U},\mathsf{V}_0]\subseteq S'$.
+
+Now we pick any nonzero $u\in \mathsf{V}_0$, and we define in $\mathsf{U}=\mathbb{F}_c[\mathsf{V}]$ the element
+\begin{equation}\label{eq:char-v}
+  v = e_0 - |\langle x\rangle|^{-1} \sum_{a\in \langle x\rangle} e_{a(u)} \;\in\; [\mathsf{U}, \mathsf{V}_0] \subseteq S',
+\end{equation}
+using that $|\langle x\rangle|$ divides $|\mathsf{W}| < c$. Since $u\ne 0$, the orbit $\langle x\rangle u$ does not contain $0$, so the $e_0$-coefficient of $v$ is $1\ne 0$ and hence $v\ne 0$. Notice also that $xvx^{-1}=v$, and that $v$ lies in $[\mathsf{U},\mathsf{V}_0]$ since its coefficients sum to $1 - 1 = 0$ on every $\mathsf{V}_0$-coset; every $a(u)$ lies inside our $x$-stable subspace $\mathsf{V}_0$.
+
+Next we compare $x$ and $vx$ inside $S$:
+\begin{enumerate}
+\item \emph{Agreement on every subnormal line induction.} Let $H\le G$ be any subnormal subgroup containing either $x$ or $vx$; we claim $S\subseteq H$. Since $H\cap S$ is subnormal in $S$, along a subnormal chain $H\cap S \trianglelefteq \cdots \trianglelefteq S$ it is enough to check that both $x$ and $vx$ normally generate $S$ in $S$. Since $v\in S'$, killing $x$ or $vx$ in $S$ kills $x$ in $S/S'$. Since $x$ normally generates $S$, we have $S/S' = \langle x S'\rangle$. Thus the normal closure $N$ of $x$ (or $vx$) in $S$ satisfies $NS'=S$. Since $S$ is finite and solvable, we get $N=S$; otherwise $S/N$ is a nontrivial solvable group with trivial abelianization. Hence $S\subseteq H$, and since $v\in S'\subseteq H'$, every one-dimensional character $\lambda\colon H\to\mathbb{C}^\times$ satisfies $\lambda(vx) = \lambda(x)$. If we apply this to each conjugate $g H g^{-1}$ in the Frobenius character formula for $\Ind_H^G \lambda$, we match the fixed-coset sums for $x$ and $vx$ term by term:
+\[
+  (\Ind_H^G \lambda)(vx) = (\Ind_H^G \lambda)(x).
+\]
+\item \emph{Separation by the permutation representation on $G/\Delta$.} Now we count the fixed cosets of $x$ and $vx$ on $G/\Delta$. Modulo $\mathsf{U}$, $x$ and $vx$ coincide and share the same fixed cosets in $(\mathsf{V}\rtimes\mathsf{W})/\Delta$. Above each fixed coset $g\mathsf{U}\Delta$, we identify the fiber of $\mathsf{U}$-cosets with $\mathsf{U}$ via our section $\mathsf{V}\rtimes\mathsf{W}$. On that fiber, $x$ acts by the linear map $w\mapsto x\cdot w$ (fixing $0$ on the identity coset, so $x$ has at least one fixed coset), while $vx$ acts by the affine map $w\mapsto v + x\cdot w$. Any fixed point of $vx$ solves $(1-x)\cdot w = v$. Yet $v$ is nonzero and $x$-fixed, while $\gcd(|x|,c)=1$ splits $\mathsf{U} = \mathsf{U}^x \oplus (1-x)\mathsf{U}$, so $v\notin (1-x)\mathsf{U}$. Therefore $vx$ fixes \emph{no} coset in $G/\Delta$, while $x$ fixes at least the identity coset $\Delta$. The permutation character of $G/\Delta$ thus takes different values on $x$ and $vx$, so it lies outside the complex span of subnormal line inductions on $G$.
+\end{enumerate}
+
+Finally, we pass from any finite Galois enlargement $L/B$ containing $AC$ down to $G$ along $\Gal(L/B)\twoheadrightarrow \Gal(AC/B)\simeq G\times Q \twoheadrightarrow G$. Here we set $N = \ker(\Gal(L/B)\twoheadrightarrow G)$ and $K_0 = \Gal(L/AC)$. The $K_0$-invariants of $\mathbb{C}[\Gal(L/B)/\Gal(L/E)]$ are $\mathbb{C}[(G\times Q)/(\Delta\times I)] = \mathbb{C}[G/\Delta]\otimes \mathbb{C}[Q/I]$, and once we take $(1\times Q)$-invariants we obtain $\mathbb{C}[G/\Delta]\otimes \mathbb{C}[Q/I]^Q \simeq \mathbb{C}[G/\Delta]$ since $Q$ acts transitively on $Q/I$ and its invariant functions are just constants. Thus $N$-invariants send our permutation representation on $\Gal(L/B)/\Gal(L/E)$ straight to $\mathbb{C}[G/\Delta]$. Meanwhile, for any subnormal $J\le \Gal(L/B)$ and one-dimensional $\lambda\colon J\to\mathbb{C}^\times$, the $N$-invariants of $\Ind_J^{\Gal(L/B)}\lambda$ vanish if $\lambda|_{N\cap J}\ne 1$, and otherwise equal $\Ind_{JN/N}^G \bar\lambda$ with $JN/N$ subnormal in $G$, since invariant functions are constant on $N$-orbits. We apply the exact same projection to open subnormal finite-index Weil-group inductions $\Ind_{W_K}^{W_B}\chi$. On the normal core of $W_K$ in $W_B$, every such induction restricts to a sum of characters, and averaging an equivariant projection over that finite quotient yields semisimplicity. By linear independence of irreducible characters, any trace relation lifts to the complexified Grothendieck group of semisimple $W_B$-representations; there, invariants under $\ker(W_B\twoheadrightarrow G)$ are additive and send every subnormal Weil-line induction either to $0$ or to a subnormal line induction on $G$. Hence no linear combination equals the permutation representation of $E/B$. Over $FB$, linear disjointness keeps $\Gal(FAC/FB)\simeq G\times Q$, so our argument goes through unchanged.
+\end{proof}
+
+\subsection{Grunwald--Wang construction and proof of Proposition~\ref{prop:joint-disjoint}}\label{app:indep-conj}
+
+We build $A_j$ first and then $C_j$ over $B_j$ by induction along the elementary abelian layers of $G$ and $Q$ (including the absolute normal closure of $A_j$ in $M_{j-1}$ before we build $C_j$, or treating $G\times Q$ as one chain of elementary abelian layers) so that all $[B_j:\mathbb{Q}]$ conjugate copies of $A_j C_j$ over $K_j$ stay independent over $M_{j-1}$. Suppose we already have a Galois extension $L_{\mathrm{cur}}/B_j$ with group $J$ whose conjugate copies over $K_j$ are independent over $K_j M_{j-1}$, and we want to realize a split extension $V\rtimes J$ where $V$ is a finite $\mathbb{F}_\ell[J]$-module on $r$ module generators ($\ell$ prime).
+
+Here we choose $r$ distinct fresh rational primes $p_1,\dots,p_r\nmid \ell$ that split completely in the absolute normal closure of $L_{\mathrm{cur}} K_j M_{j-1}(\zeta_\ell)$ over $\mathbb{Q}$ and avoid the first $j$ rational primes, all earlier splitting primes, and all stage-$j$ finite marker primes. Since each $p_s$ splits completely in $K_j$, the $[B_j:\mathbb{Q}]$ embeddings of $B_j$ into $\mathbb{Q}_{p_s}$ give distinct places of $B_j$ above $p_s$. For each $s\in\{1,\dots,r\}$, we choose one place $v_s$ of $L_{\mathrm{cur}}$ above $p_s$. By Grunwald--Wang at prime exponent $\ell$~\cite[Ch.~X]{AT} (the special case never obstructs prime exponent $\ell$; for $\ell=2$, we impose local triviality at $2$ plus our chosen archimedean signs), we obtain a cyclic character $\chi_s\colon G_{L_{\mathrm{cur}}}\to \mathbb{F}_\ell$ that:
+\begin{itemize}
+\item is ramified on local units at the single place $v_s$;
+\item is locally trivial at \emph{every other place of $L_{\mathrm{cur}}$ lying above the entire rational fiber of $p_s$} (including over all other places of $B_j$ above $p_s$), and at all places above $p_{s'}$ for $s'\ne s$;
+\item is locally trivial at the first $j$ rational primes, every stage-$j$ marker prime, and every earlier splitting prime; and
+\item has the prescribed archimedean signs at all real places of $L_{\mathrm{cur}}$ (trivial everywhere for $A_j$, and matching the single ramified coordinate in Section~\ref{subsec:field-min} for the $J_1\times J_1$ layer of $C_j$).
+\end{itemize}
+Now we take the compositum over $L_{\mathrm{cur}}$ of all $J$-translates of the cyclic extensions cut out by $\chi_1,\dots,\chi_r$. By labelling the cyclic fibers, we embed our Galois group over $B_j$ into $(\mathbb{F}_\ell[J])^r \rtimes J$. At each $p_s$, inertia at $v_s$ fills the $s$-th coordinate line and vanishes in every other $J$-translate and every coordinate $s'\ne s$. Its $J$-translates therefore generate all of $(\mathbb{F}_\ell[J])^r$, while restriction to $L_{\mathrm{cur}}$ maps onto $J$. Once we compare orders, we see that the Galois group equals the full split extension $(\mathbb{F}_\ell[J])^r \rtimes J$, even when $\ell\mid |J|$. Finally, we quotient the kernel by the $J$-equivariant surjection $(\mathbb{F}_\ell[J])^r \twoheadrightarrow V$; that keeps our section $J$ intact and realizes $V\rtimes J$.
+
+At each prime $p_s$, since $p_s$ splits completely in $K_j M_{j-1}$ and $\chi_s$ is locally trivial away from $v_s$ across the whole rational fiber of $p_s$, inertia at a prolongation of $v_s$ gives a pure generator inside \emph{one} conjugate copy over $K_j$ and acts trivially on every other conjugate copy and on $K_j M_{j-1}$. By induction across all layers of $G$ and $Q$, we conclude that our absolute normal closure $L_j$ of $A_j C_j$ over $\mathbb{Q}$ is linearly disjoint from $M_{j-1}$, has $\Gal(L_j/K_j)\simeq \prod_{\sigma\colon B_j\hookrightarrow \overline{\mathbb{Q}}} (G_j\times Q_j)$, and maps $\Gal(L_j/\mathbb{Q})$ onto $\Gal(K_j/\mathbb{Q})\simeq S_{N_j}$ with kernel equal to that product of conjugate blocks. Hence $A_j C_j\cap K_j = B_j$, and the absolute closures $L_1, L_2,\dots$ are linearly disjoint over $\mathbb{Q}$.
+
+\begin{proof}[Proof of Proposition~\ref{prop:joint-disjoint}]
+For any $m\ge 1$, we put $L = L_1\cdots L_m$, so $\Gal(L/\mathbb{Q})\simeq \prod_{j=1}^m \Gal(L_j/\mathbb{Q})$. At each stage $j$, we call the factor $G_j\times Q_j$ over the identity embedding of $B_j$ our \emph{distinguished block}. The fixing subgroup $H_0 = \Gal(L/\prod_{j=1}^m A_j C_j)$ contains every non-distinguished block at every stage $j$. Since $A_j C_j\cap K_j = B_j$, our subgroup $H_0$ maps onto $\prod_{j=1}^m H_j \subset \prod_{j=1}^m S_{N_j}$, where $H_j$ is our chosen Sylow $2$-subgroup of $S_{N_j}$.
+
+Now we set $N = \Gal(L / (L\cap T_d(P)))\trianglelefteq \Gal(L/\mathbb{Q})$. Since $N_j \ge N_0\ge 5$ exceeds the $A_N$-section exclusion bound of~\cite[\S 7.1 and Appendix~D.3]{Go1}, no finite quotient of $\Gal(T_d(P)/\mathbb{Q})$ admits an $A_{N_j}$-section, and $[S_{N_j}:H_j]\ge 3$ guarantees at least one non-distinguished block at each stage $j$. The image of $N$ in $\prod_{j=1}^m S_{N_j}$ therefore contains $\prod_{j=1}^m A_{N_j}$. Since $H_j\subset S_{N_j}$ has odd index, it contains an odd permutation; hence $A_{N_j}H_j = S_{N_j}$, and $A_{N_j}$ acts transitively on $S_{N_j}/H_j$, which indexes our embeddings of $B_j$. For each $j$, since $H_0$ contains every non-distinguished block and $N$ lifts all of $A_{N_j}$, we conjugate a non-distinguished block inside $H_0$ by an element of $N$ whose projection sends it to the distinguished slot. Since $N\trianglelefteq \Gal(L/\mathbb{Q})$, any $n\in N$ and $b\in H_0$ satisfy $n b n^{-1} = (n b n^{-1} b^{-1}) b \in N H_0$, so the distinguished block lies in $N H_0$. Thus $N H_0$ contains all of $\Gal(L / K_1\cdots K_m)$, and its projection to $\prod_{j=1}^m S_{N_j}$ contains $\prod_{j=1}^m A_{N_j} H_j = \prod_{j=1}^m S_{N_j}$. That forces $N H_0 = \Gal(L/\mathbb{Q})$, so $(\prod_{j=1}^m A_j C_j)\cap T_d(P) = \mathbb{Q}$. Once we take the union over $m\ge 1$, we obtain linear disjointness from $T_d(P)$, and full joint adelic Galois image preservation follows as in~\cite[\S 7.1]{Go1}. Finally, since we include the closures $L_j$ in our splitting conditions for later stages $K_{j'}$ ($j'>j$) alongside local triviality at the first $j$ rational primes, we preserve finite local degrees at every rational prime and infinitely many completely split rational primes, as in~\cite[Theorem~D(1)]{Go1}.
+\end{proof}
+
+\section{Local \texorpdfstring{$L$}{L}-factors and epsilon-factor induction for Theorem~\ref{thm:G}}\label{app:epsilon}
+
+Here we check the all-place local $L$-factor and global epsilon-factor identity~\eqref{eq:brauer-L-prod} used in Section~\ref{subsec:proof-thmG}, along with the induced cyclic-tower twist in Theorem~\ref{thm:F}(1).
+
+We set $\Phi = \bigotimes_i P_{i,m_i}\otimes \xi$, of dimension $D = \prod_i (m_i+1)$. At every finite place $w$ of $Y$, the tensor projection formula acts on the Weil factor and leaves the $\SL_2(\mathbb{C})$-monodromy action fixed. For each place $u\mid w$ of $Y_\alpha$ of residue degree $f_u$, we set $U_{w,u} = \Ind_{W_{Y_{\alpha,u}}}^{W_{Y_w}}(\Phi_w|_{W_{Y_{\alpha,u}}}\otimes \phi_{\alpha,u})$. The monodromy kernel $N=0$ commutes with induction. On inertia invariants $(U_{w,u}^{N=0})^{I_w}$, induction cycles $f_u$ copies with return operator $\mathrm{Frob}_u$. Thus $\det(1 - q_w^{-s}\mathrm{Frob}_w) = \det(1 - q_u^{-s}\mathrm{Frob}_u)$, which gives exact equality of local $L$-factors at every finite place. At archimedean places, the same identity holds by induction of archimedean Weil representations.
+
+Now we check the global epsilon factor $\varepsilon_Y(s, \Phi\otimes \tau, \psi) = \prod_w \varepsilon(s, \Phi_w\otimes \tau_w, \psi_w)$. We split each local Weil--Deligne epsilon factor into its Weil-representation factor and its monodromy determinant correction~\cite[\S 8.12]{Del}. On the Weil part, we subtract $D$ copies of the trivial representation to form a virtual representation of degree~$0$. By~\cite[(3.4.8)]{Ta}, local epsilon factors of degree-$0$ virtual representations are strictly inductive for trace-compatible additive characters $\psi_{Y_\alpha} = \psi_Y\circ \mathrm{Tr}_{Y_\alpha/Y}$. What remains is the $D$-th power of our global induction constant $\prod_w \lambda(Y_{\alpha,w}/Y_w, \psi_w)^D$, where $\lambda(Y_{\alpha,w}/Y_w, \psi_w) = \prod_{u\mid w}\lambda(Y_{\alpha,u}/Y_w, \psi_w)$ equals~$1$ at almost all places $w$. If we compare the completed Dedekind zeta functional equations of $Y_\alpha$ and $Y$ for the trivial character $\phi_\alpha = 1$ with self-dual Haar measures~\cite[(3.5.2)--(3.5.4)]{Ta}, we get $\prod_w \lambda(Y_{\alpha,w}/Y_w, \psi_w) = 1$, so its $D$-th power equals~$1$ globally.
+
+Finally, we verify the monodromy determinant correction~\cite[\S 8.12]{Del}. Since $I_w$ acts through a finite quotient on Weil--Deligne representations, inertia invariants commute with forming $Q_{w,u} = U_{w,u}^{I_w}/(U_{w,u}^{N=0})^{I_w}$, which compares directly with $Q_u = (\Phi_u\otimes\phi_{\alpha,u})^{I_u}/((\Phi_u\otimes\phi_{\alpha,u})^{N=0})^{I_u}$ of dimension $d = \dim Q_u$. A cyclic permutation of $f_u$ blocks of size $d$ with return operator $A$ on $Q_u$ has characteristic polynomial $\det(T^{f_u} - A)$. Here the sign $(-1)^{(f_u-1)d}$ of our $f_u$-cycle combines with $(-1)^{f_u d}$ from the $f_u$ blocks to give $(-1)^d\det(A) = \det(-A)$ in the norm variable $q_w^{-f_u s} = q_u^{-s}$, which matches the upstairs monodromy correction identically. Once we multiply across all $\alpha$ with exponents $n_\alpha$, we prove~\eqref{eq:brauer-L-prod} and recover~\eqref{eq:fe} with its exact conductor and epsilon factor.
+
+\begin{thebibliography}{BCGNT}
+
+\bibitem[ACC]{ACC}
+P.~B.~Allen, F.~Calegari, A.~Caraiani, T.~Gee, D.~Helm, B.~V.~Le~Hung, J.~Newton, P.~Scholze, R.~Taylor, and J.~A.~Thorne, \emph{Potential automorphy over CM fields}, Ann.\ of Math.\ (2) \textbf{197} (2023), 897--1113.
+
+\bibitem[AC]{AC}
+J.~Arthur and L.~Clozel, \emph{Simple Algebras, Base Change, and the Advanced Theory of the Trace Formula}, Annals of Mathematics Studies \textbf{120}, Princeton University Press, 1989.
+
+\bibitem[AT]{AT}
+E.~Artin and J.~Tate, \emph{Class Field Theory}, AMS Chelsea Publishing, 2009.
+
+\bibitem[BLGGT]{BLGGT}
+T.~Barnet-Lamb, T.~Gee, D.~Geraghty, and R.~Taylor, \emph{Potential automorphy and change of weight}, Ann.\ of Math.\ (2) \textbf{179} (2014), 501--609.
+
+\bibitem[BLGHT]{BLGHT}
+T.~Barnet-Lamb, D.~Geraghty, M.~Harris, and R.~Taylor, \emph{A family of Calabi--Yau varieties and potential automorphy II}, Publ.\ Res.\ Inst.\ Math.\ Sci.\ \textbf{47} (2011), 29--98.
+
+\bibitem[BCGNT]{BCGNT}
+G.~Boxer, F.~Calegari, T.~Gee, J.~Newton, and J.~A.~Thorne, \emph{The Ramanujan and Sato--Tate conjectures for Bianchi modular forms}, Forum Math.\ Pi \textbf{13} (2025), e10.
+
+\bibitem[Co]{Co}
+J.~W.~Cogdell, \emph{$L$-functions and converse theorems for $\GL_n$}, in \emph{Automorphic Forms and Applications}, IAS/Park City Math.\ Ser.\ \textbf{12}, Amer.\ Math.\ Soc., 2007, pp.~97--177.
+
+\bibitem[Del]{Del}
+P.~Deligne, \emph{Les constantes des \'equations fonctionnelles des fonctions $L$}, in \emph{Modular Functions of One Variable II}, Lecture Notes in Math.\ \textbf{349}, Springer, 1973, pp.~501--597.
+
+\bibitem[Fa]{Fa}
+G.~Faltings, \emph{Endlichkeitss\"atze f\"ur abelsche Variet\"aten \"uber Zahlk\"orpern}, Invent.\ Math.\ \textbf{73} (1983), 349--366; Erratum, \textbf{75} (1984), 381.
+
+\bibitem[FG]{FG}
+F.~Fit\'e and X.~Guitart, \emph{Tate module tensor decompositions and the Sato--Tate conjecture for certain abelian varieties potentially of $\GL_2$-type}, Math.\ Z.\ \textbf{300} (2022), 2975--2995.
+
+\bibitem[FLHS]{FLHS}
+N.~Freitas, B.~V.~Le~Hung, and S.~Siksek, \emph{Elliptic curves over real quadratic fields are modular}, Invent.\ Math.\ \textbf{201} (2015), 159--206.
+
+\bibitem[GS]{GS}
+S.~Gelbart and F.~Shahidi, \emph{Boundedness of automorphic $L$-functions in vertical strips}, J.\ Amer.\ Math.\ Soc.\ \textbf{14} (2001), 79--107.
+
+\bibitem[Go1]{Go1}
+D.~Goel, \emph{One universal tower makes elliptic curves and all symmetric powers permanently automorphic}, companion preprint, December 2026.
+
+\bibitem[Ha]{Ha}
+M.~Harris, \emph{Potential automorphy of odd-dimensional symmetric powers of elliptic curves and applications}, in \emph{Algebra, Arithmetic, and Geometry}, Vol.~II, Progr.\ Math.\ \textbf{270}, Birkh\"auser, 2009, pp.~1--21.
+
+\bibitem[JPS]{JPS}
+H.~Jacquet, I.~I.~Piatetskii-Shapiro, and J.~A.~Shalika, \emph{Rankin--Selberg convolutions}, Amer.\ J.\ Math.\ \textbf{105} (1983), 367--464.
+
+\bibitem[JS76]{JS76}
+H.~Jacquet and J.~A.~Shalika, \emph{A non-vanishing theorem for zeta functions of $\GL_n$}, Invent.\ Math.\ \textbf{38} (1976), 1--16.
+
+\bibitem[JS]{JS}
+H.~Jacquet and J.~A.~Shalika, \emph{On Euler products and the classification of automorphic representations I}, Amer.\ J.\ Math.\ \textbf{103} (1981), 499--558; \emph{On Euler products and the classification of automorphic forms II}, ibid.\ \textbf{103} (1981), 777--815.
+
+\bibitem[Joh]{Joh}
+C.~Johansson, \emph{On the Sato--Tate conjecture for non-generic abelian surfaces}, with an appendix by F.~Fit\'e, Trans.\ Amer.\ Math.\ Soc.\ \textbf{369} (2017), 6303--6325.
+
+\bibitem[Ki]{Ki}
+H.~H.~Kim, \emph{Functoriality for the exterior square of $\GL_4$ and the symmetric fourth of $\GL_2$}, with appendices by D.~Ramakrishnan and by H.~H.~Kim and P.~Sarnak, J.\ Amer.\ Math.\ Soc.\ \textbf{16} (2003), 139--183.
+
+\bibitem[KS]{KS}
+H.~H.~Kim and F.~Shahidi, \emph{Functorial products for $\GL_2\times\GL_3$ and the symmetric cube for $\GL_2$}, with an appendix by C.~J.~Bushnell and G.~Henniart, Ann.\ of Math.\ (2) \textbf{155} (2002), 837--893.
+
+\bibitem[Ko]{Ko}
+J.~Korevaar, \emph{Tauberian Theory.\ A Century of Developments}, Grundlehren der mathematischen Wissenschaften \textbf{329}, Springer, 2004.
+
+\bibitem[MM]{MM}
+M.~R.~Murty and V.~K.~Murty, \emph{The Sato--Tate conjecture and generalizations}, in \emph{Current Trends in Science.\ Platinum Jubilee Special}, Indian Academy of Sciences, 2009, pp.~639--646.
+
+\bibitem[Neu]{Neu}
+J.~Neukirch, \emph{Algebraic Number Theory}, Grundlehren der mathematischen Wissenschaften \textbf{322}, Springer, 1999.
+
+\bibitem[NT]{NT}
+J.~Newton and J.~A.~Thorne, \emph{Symmetric power functoriality for Hilbert modular forms}, Ann.\ of Math.\ (2) \textbf{203} (2026), 283--347.
+
+\bibitem[Ram]{Ram}
+D.~Ramakrishnan, \emph{Modularity of the Rankin--Selberg $L$-series, and multiplicity one for $\SL(2)$}, Ann.\ of Math.\ (2) \textbf{152} (2000), 45--111.
+
+\bibitem[SeR]{SeR}
+J.-P.~Serre, \emph{Linear Representations of Finite Groups}, Graduate Texts in Mathematics \textbf{42}, Springer, 1977.
+
+\bibitem[Sh81]{Sh81}
+F.~Shahidi, \emph{On certain $L$-functions}, Amer.\ J.\ Math.\ \textbf{103} (1981), 297--355.
+
+\bibitem[Ta]{Ta}
+J.~Tate, \emph{Number theoretic background}, in \emph{Automorphic Forms, Representations and $L$-Functions}, Part~2, Proc.\ Sympos.\ Pure Math.\ \textbf{33}, Amer.\ Math.\ Soc., 1979, pp.~3--26.
+
+\bibitem[NTa]{NTa}
+N.~Taylor, \emph{Sato--Tate distributions on abelian surfaces}, Trans.\ Amer.\ Math.\ Soc.\ \textbf{373} (2020), 3541--3559.
+
+\bibitem[Wo]{Wo}
+P.-J.~Wong, \emph{On the Chebotarev--Sato--Tate phenomenon}, J.\ Number Theory \textbf{196} (2019), 272--290.
+
+\end{thebibliography}
+
+\end{document}
