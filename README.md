@@ -1,9 +1,10 @@
 # Joint Sato–Tate Law Proved for Elliptic Curve Pairs in Every CM Frobenius Class
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Release:** `v1.23` (December 16, 2026)
+**Release:** `v1.23` (December 16, 2026)  
+**Preprint (Zenodo, all versions):** [doi:10.5281/zenodo.25290717](https://doi.org/10.5281/zenodo.25290717)
 
-This repository contains the frozen manuscript (`v1.23`), public LaTeX source, and figures for *Joint Sato–Tate Law Proved for Elliptic Curve Pairs in Every CM Frobenius Class*, the companion paper to *One Universal Tower Makes Elliptic Curves and All Symmetric Powers Permanently Automorphic*.
+This repository contains the frozen manuscript (`v1.23`), public LaTeX source, and figures for *Joint Sato–Tate Law Proved for Elliptic Curve Pairs in Every CM Frobenius Class*, the companion paper to *One Universal Tower Makes Elliptic Curves and All Symmetric Powers Permanently Automorphic* ([`david44hello/paper_permanent-potential-automorphy`](https://github.com/david44hello/paper_permanent-potential-automorphy), Zenodo [doi:10.5281/zenodo.25290703](https://doi.org/10.5281/zenodo.25290703)).
 
 ## Summary
 
