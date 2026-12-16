@@ -2,9 +2,10 @@
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
 **Release:** `v1.23` (December 16, 2026)  
-**Preprint (Zenodo, all versions):** [doi:10.5281/zenodo.25290717](https://doi.org/10.5281/zenodo.25290717)
+**Preprint (Hexagon):** [hexagon:2612.02881](https://hexagonmath.org/2612.02881)  
+**Archive (Zenodo, all versions):** [doi:10.5281/zenodo.25290717](https://doi.org/10.5281/zenodo.25290717)
 
-This repository contains the frozen manuscript (`v1.23`), public LaTeX source, and figures for *Joint Sato–Tate Law Proved for Elliptic Curve Pairs in Every CM Frobenius Class*, the companion paper to *One Universal Tower Makes Elliptic Curves and All Symmetric Powers Permanently Automorphic* ([`david44hello/paper_permanent-potential-automorphy`](https://github.com/david44hello/paper_permanent-potential-automorphy), Zenodo [doi:10.5281/zenodo.25290703](https://doi.org/10.5281/zenodo.25290703)).
+This repository contains the frozen manuscript (`v1.23`), public LaTeX source, and figures for *Joint Sato–Tate Law Proved for Elliptic Curve Pairs in Every CM Frobenius Class*, the companion paper to *One Universal Tower Makes Elliptic Curves and All Symmetric Powers Permanently Automorphic* ([`david44hello/paper_permanent-potential-automorphy`](https://github.com/david44hello/paper_permanent-potential-automorphy), Hexagon [2612.02879](https://hexagonmath.org/2612.02879), Zenodo [doi:10.5281/zenodo.25290703](https://doi.org/10.5281/zenodo.25290703)).
 
 ## Summary
 
