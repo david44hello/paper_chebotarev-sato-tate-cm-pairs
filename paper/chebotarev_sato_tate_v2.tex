@@ -47,20 +47,29 @@
 \g@addto@macro\@setauthors{%
   \begin{center}
   \vspace{0.4\baselineskip}
-  \footnotesize First version: December 16, 2026. This version: December 16, 2026.
+  \footnotesize \href{https://doi.org/10.5281/zenodo.25290718}{December 16, 2026}\textsuperscript{\normalfont 1} \textperiodcentered{} \href{https://mathpreprints.org/PIOML.DXUHQ}{mathpreprints.org/PIOML.DXUHQ}
   \end{center}%
 }
 \makeatother
 
+\usepackage{xurl}
+\dimen\footins=9.2in
 \begin{document}
 
 \begin{abstract}
-Building on permanent potential automorphy along a universal odd-degree totally real tower, we construct nonnormal mixed-signature and totally imaginary non-CM automorphy fields, prove completed Rankin--Selberg functional equations over both automorphy and original fields, and establish the joint Sato--Tate law for pairs in every Frobenius class of CM Galois extensions and their abelian extensions. At every tower stage, for any nontrivial finite solvable group $\Delta$ and $h\ge 1$, we build a nonnormal field with minimal cyclic-tower cover of group $\Delta$, absolute Fitting height $h$ above its totally real part, a subnormal character-span obstruction, full adelic preservation, and strong symmetric-power automorphy across the intermediate interval. We obtain completed Rankin--Selberg $L$-functions against any native cuspidal representation (entire away from contragredient twists), descend completed equations without powers via central-character Brauer induction, deduce the pairwise joint semicircle law in every such Frobenius class, and show pairwise moments cannot force triples. Key algebraic, group-theoretic, and analytic-Tauberian steps of the proofs are verified in Lean~4.\footnotemark
+Building on permanent potential automorphy along a universal odd-degree totally real tower, we construct nonnormal mixed-signature and totally imaginary non-CM automorphy fields, prove completed Rankin--Selberg functional equations over both automorphy and original fields, and establish the joint Sato--Tate law for pairs in every Frobenius class of CM Galois extensions and their abelian extensions. At every tower stage, for any nontrivial finite solvable group $\Delta$ and $h\ge 1$, we build a nonnormal field with minimal cyclic-tower cover of group $\Delta$, absolute Fitting height $h$ above its totally real part, a subnormal character-span obstruction, full adelic preservation, and strong symmetric-power automorphy across the intermediate interval. We obtain completed Rankin--Selberg $L$-functions against any native cuspidal representation (entire away from contragredient twists), descend completed equations without powers via central-character Brauer induction, deduce the pairwise joint semicircle law in every such Frobenius class, and show pairwise moments cannot force triples.\footnotemark[2]
 \end{abstract}
 
 \maketitle
-\footnotetext[1]{We formalize in Lean~4 (\texttt{v4.35.0}) with Mathlib the algebraic, group-theoretic, and combinatorial cores of Theorems~\ref{thm:E}--\ref{thm:G} and Corollary~\ref{cor:H} (part of 18 pure-Mathlib core statements shared with~\cite{Go1}, checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32), together with a separate \texttt{TauCeti}-based companion (19 unconditional core theorems covering central-character integral Brauer induction, fiber-product scalar-kernel descent, and complex shift-and-subtract Wiener--Ikehara prime cancellation, checked in Lean~4 without \texttt{lake comparator}). Automorphy, Grunwald--Wang class field theory, Rankin--Selberg analytic continuation, and global epsilon-factor identities are not formalized in Lean (Remark~\ref{rem:lean}). Shared Lean source: \url{https://github.com/david44hello/paper_permanent-potential-automorphy}}
-\setcounter{footnote}{1}
+{\renewcommand{\footnotesize}{\fontsize{6.6}{7.5}\selectfont}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://github.com/david44hello/paper_chebotarev-sato-tate-cm-pairs/tree/main/timestamps}{timestamp proofs} on GitHub):
+\leftmargini=2\labelsep\begin{itemize}\raggedright
+\item \textbf{2026-12-16, 12:34 UTC} --- v1.23: \href{https://doi.org/10.5281/zenodo.25290718}{doi:10.5281/zenodo.25290718} (latest \href{https://doi.org/10.5281/zenodo.25290717}{25290717}) $\cdot$ \href{https://github.com/david44hello/paper_chebotarev-sato-tate-cm-pairs/tree/v1.23}{GitHub v1.23} $\cdot$ \href{https://hexagonmath.org/2612.02881}{Hexagon 2612.02881}
+\item \textbf{2026-12-23, 10:55 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25562010}{doi:10.5281/zenodo.25562010} $\cdot$ \href{https://github.com/david44hello/paper_chebotarev-sato-tate-cm-pairs/tree/v2}{GitHub v2}
+\end{itemize}}
+\footnotetext[2]{\raggedright Lean~4 source: \url{https://github.com/david44hello/paper_permanent-potential-automorphy/tree/v1.31/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32). 20 of 28 checked statements are proved unconditionally (18 pure-Mathlib algebraic, group-theoretic, and combinatorial core statements across this paper and its companion covering six core theorems for this paper on nonnormal solvable-tower obstructions, Brauer parity, and pairwise versus triple moment separation and twelve for its companion, together with 2 interface-consistency witnesses), and 8 (the abstract deduction structure of~Theorems~E--G and~Corollary~H in this paper and~Theorems~A--D in its companion) are proved from explicit typed interface structures encoding cited automorphy-lifting results and the arithmetic-geometric and analytic steps proved by hand, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Automorphy, Grunwald--Wang class field theory, Rankin--Selberg analytic continuation, global epsilon-factor identities, and the unconditional statements of~Theorems~E--G and~Corollary~H are not formalized as stated.}
+}
+\setcounter{footnote}{2}
 
 \section{Introduction}\label{sec:intro}
 
@@ -509,7 +518,7 @@ Automorphy lifting, Grunwald--Wang class field theory, Rankin--Selberg analytic 
 \end{remark}
 
 \section*{Acknowledgments}
-This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
 
 \appendix
 

@@ -1,11 +1,13 @@
 # Joint Sato–Tate Law Proved for Elliptic Curve Pairs in Every CM Frobenius Class
 
-**Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Release:** `v1.23` (December 16, 2026)  
-**Preprint (Hexagon):** [hexagon:2612.02881](https://hexagonmath.org/2612.02881)  
-**Archive (Zenodo, all versions):** [doi:10.5281/zenodo.25290717](https://doi.org/10.5281/zenodo.25290717)
+**Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
+**Version:** v2  
+**Permanent record:** https://mathpreprints.org/PIOML.DXUHQ  
+**Preprint (Zenodo, v2):** https://doi.org/10.5281/zenodo.25562010  
+**Zenodo (all versions):** https://doi.org/10.5281/zenodo.25290717  
+**Hexagon:** https://hexagonmath.org/2612.02881  
 
-This repository contains the frozen manuscript (`v1.23`), public LaTeX source, and figures for *Joint Sato–Tate Law Proved for Elliptic Curve Pairs in Every CM Frobenius Class*, the companion paper to *One Universal Tower Makes Elliptic Curves and All Symmetric Powers Permanently Automorphic* ([`david44hello/paper_permanent-potential-automorphy`](https://github.com/david44hello/paper_permanent-potential-automorphy), Hexagon [2612.02879](https://hexagonmath.org/2612.02879), Zenodo [doi:10.5281/zenodo.25290703](https://doi.org/10.5281/zenodo.25290703)).
+This repository contains the frozen manuscript (`v2`), public LaTeX source, and figures for *Joint Sato–Tate Law Proved for Elliptic Curve Pairs in Every CM Frobenius Class*, the companion paper to *One Universal Tower Makes Elliptic Curves and All Symmetric Powers Permanently Automorphic* ([`david44hello/paper_permanent-potential-automorphy`](https://github.com/david44hello/paper_permanent-potential-automorphy), Hexagon [2612.02879](https://hexagonmath.org/2612.02879), Zenodo [doi:10.5281/zenodo.25290703](https://doi.org/10.5281/zenodo.25290703)).
 
 ## Summary
 
@@ -13,21 +15,15 @@ Building on permanent potential automorphy along a universal odd-degree totally 
 
 ## Repository Contents
 
-| Path | Description |
-| --- | --- |
-| `paper/chebotarev_sato_tate_v1.23.pdf` | Frozen `v1.23` manuscript PDF (24 pages) |
-| `paper/chebotarev_sato_tate_v1.23.tex` | Public LaTeX source for `v1.23` |
-| `paper/figures/fig1_coverage_grid.pdf` | Figure 1 (automorphy, Rankin–Selberg, and joint Sato–Tate coverage) |
-| `paper/figures/fig2_nonnormal_and_triple.pdf` | Figure 2 (nonnormal field obstructions and pairwise vs. triple moments) |
-| `SHA256SUMS` | SHA-256 checksums for the manuscript, source, figures, and repository metadata |
+- `paper/chebotarev_sato_tate_v2.pdf` — Frozen `v2` manuscript PDF (24 pages).
+- `paper/chebotarev_sato_tate_v2.tex` — Public LaTeX source for `v2` (with `paper/figures/*.pdf`).
+- Earlier release: tag [`v1.23`](https://github.com/david44hello/paper_chebotarev-sato-tate-cm-pairs/tree/v1.23).
 
-## Shared Lean 4 Formalization Companion
+## Lean 4 Verification
 
-The Lean 4 (`v4.35.0`) formalization shared by this paper and its companion is hosted in [`david44hello/paper_permanent-potential-automorphy`](https://github.com/david44hello/paper_permanent-potential-automorphy):
+Lean 4 source: https://github.com/david44hello/paper_permanent-potential-automorphy/tree/v1.31/lean (checked with `lake comparator` using `nanoda` 0.4.32). 20 of 28 checked statements are proved unconditionally (18 pure-Mathlib algebraic, group-theoretic, and combinatorial core statements across this paper and its companion covering six core theorems for this paper on nonnormal solvable-tower obstructions, Brauer parity, and pairwise versus triple moment separation and twelve for its companion, together with 2 interface-consistency witnesses), and 8 (the abstract deduction structure of Theorems E–G and Corollary H in this paper and Theorems A–D in its companion) are proved from explicit typed interface structures encoding cited automorphy-lifting results and the arithmetic-geometric and analytic steps proved by hand, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Automorphy, Grunwald–Wang class field theory, Rankin–Selberg analytic continuation, global epsilon-factor identities, and the unconditional statements of Theorems E–G and Corollary H are not formalized as stated.
 
-- **Pure-Mathlib core (`lean/`):** 18 core algebraic, group-theoretic, and combinatorial statements across both papers (including the cores of Theorems E–G and Corollary H), checked with `lake comparator` using `nanoda 0.4.32`.
-- **TauCeti-based companion (`lean_tauceti/`):** 19 unconditional core theorems covering central-character integral Brauer induction, fiber-product scalar-kernel descent, and complex shift-and-subtract Wiener–Ikehara prime cancellation, checked in Lean 4 without `lake comparator`.
-- **Scope boundary:** Automorphy, Grunwald–Wang class field theory, Rankin–Selberg analytic continuation, and global epsilon-factor identities are not formalized in Lean (see Remark 5.4 of the paper).
+A separate `TauCeti`-based companion (`lean_tauceti/` in the shared repository) holds 19 unconditional core theorems checked in Lean 4 without `lake comparator`.
 
 ## License
 
